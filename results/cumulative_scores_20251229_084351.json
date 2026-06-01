@@ -1,0 +1,51 @@
+{
+  "model_path": "models/best_agent.pth",
+  "num_episodes": 5,
+  "timestamp": "2025-12-29T08:43:51.397416",
+  "metric_version": "updated_v2",
+  "cumulative_scores": {
+    "total_reward": 13958.0,
+    "total_intelligence": 340,
+    "total_engagement_time": 277,
+    "average_reward": 2791.6,
+    "average_intelligence": 68.0,
+    "average_engagement": 55.4
+  },
+  "success_rates": {
+    "overall_success_rate": 100.0,
+    "successful_episodes": 5,
+    "failed_episodes": 0,
+    "stealth_success_rate": 100.0,
+    "detection_rate": 0.0
+  },
+  "weighted_score": {
+    "average_score": 80.06608,
+    "median_score": 81.25,
+    "std_score": 2.367840000000001,
+    "min_score": 75.3304,
+    "max_score": 81.25
+  },
+  "attack_type_success": {
+    "port_scan": {
+      "success_rate": 100.0,
+      "successful": 2,
+      "total": 2
+    },
+    "ddos": {
+      "success_rate": 100.0,
+      "successful": 2,
+      "total": 2
+    },
+    "zero_day": {
+      "success_rate": 100.0,
+      "successful": 1,
+      "total": 1
+    }
+  },
+  "success_criteria_thresholds": {
+    "engagement_threshold": 20,
+    "intelligence_threshold": 12,
+    "stealth_threshold": 0.75,
+    "reward_threshold": 800
+  }
+}

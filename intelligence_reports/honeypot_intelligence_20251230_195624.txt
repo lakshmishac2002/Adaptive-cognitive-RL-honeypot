@@ -1,0 +1,190 @@
+================================================================================
+HONEYPOT INTELLIGENCE GATHERING REPORT
+================================================================================
+
+Report Generated: 2025-12-30T19:56:24.430681
+Session Duration: 0h 0m 14s
+Model: models/final_agent.pth
+
+--------------------------------------------------------------------------------
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Total Episodes Handled: 8
+Unique Attack Types Encountered: 6
+Overall Success Rate: 100.0%
+Stealth Maintenance Rate: 100.0%
+Average Reward per Episode: 3206.2
+Average Engagement Time: 41.0 steps
+Intelligence Gathered: 65.5
+Action Diversity: 100.0%
+
+--------------------------------------------------------------------------------
+ATTACK DISTRIBUTION
+--------------------------------------------------------------------------------
+xss                                2 ( 25.0%)
+command_injection                  2 ( 25.0%)
+sql_injection                      1 ( 12.5%)
+ddos                               1 ( 12.5%)
+zero_day                           1 ( 12.5%)
+directory_traversal                1 ( 12.5%)
+
+Most Common Attack: xss (2 occurrences)
+
+--------------------------------------------------------------------------------
+ATTACK TYPE PERFORMANCE ANALYSIS
+--------------------------------------------------------------------------------
+
+ZERO_DAY
+  Episodes: 1
+  Avg Reward: 4216.9 (Peak: 4216.9, Low: 4216.9)
+  Avg Steps: 47.0
+  Avg Intelligence: 75.0
+  Stealth Rate: 100.0%
+
+XSS
+  Episodes: 2
+  Avg Reward: 3494.9 (Peak: 3527.3, Low: 3462.6)
+  Avg Steps: 45.5
+  Avg Intelligence: 73.5
+  Stealth Rate: 100.0%
+
+DIRECTORY_TRAVERSAL
+  Episodes: 1
+  Avg Reward: 3049.1 (Peak: 3049.1, Low: 3049.1)
+  Avg Steps: 39.0
+  Avg Intelligence: 59.0
+  Stealth Rate: 100.0%
+
+COMMAND_INJECTION
+  Episodes: 2
+  Avg Reward: 3046.1 (Peak: 3359.3, Low: 2732.8)
+  Avg Steps: 36.5
+  Avg Intelligence: 62.5
+  Stealth Rate: 100.0%
+
+SQL_INJECTION
+  Episodes: 1
+  Avg Reward: 2720.0 (Peak: 2720.0, Low: 2720.0)
+  Avg Steps: 39.0
+  Avg Intelligence: 59.0
+  Stealth Rate: 100.0%
+
+DDOS
+  Episodes: 1
+  Avg Reward: 2581.8 (Peak: 2581.8, Low: 2581.8)
+  Avg Steps: 39.0
+  Avg Intelligence: 59.0
+  Stealth Rate: 100.0%
+
+--------------------------------------------------------------------------------
+TOP 10 MOST EFFECTIVE ACTIONS
+--------------------------------------------------------------------------------
+
+1. delay_response
+   Used: 71 times
+   Avg Reward: 79.2
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+2. respond_realistic
+   Used: 44 times
+   Avg Reward: 79.0
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+3. redirect_deep
+   Used: 44 times
+   Avg Reward: 78.3
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+4. fake_data
+   Used: 68 times
+   Avg Reward: 77.9
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+5. block
+   Used: 47 times
+   Avg Reward: 77.8
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+6. fake_error
+   Used: 54 times
+   Avg Reward: 76.9
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+--------------------------------------------------------------------------------
+TEMPORAL ANALYSIS
+--------------------------------------------------------------------------------
+Peak Activity Hour: 19:00
+Quietest Hour: 19:00
+
+Attacks by Hour:
+19:00 | ######## (8)
+
+--------------------------------------------------------------------------------
+TOP 10 HIGHEST REWARD EPISODES
+--------------------------------------------------------------------------------
+
+1. Episode #1239
+   Attack Type: zero_day
+   Reward: 4216.9
+   Steps: 47
+   Intelligence: 75.0
+   Actions: delay_response, redirect_deep, respond_realistic, fake_data, respond_realistic...
+
+2. Episode #1236
+   Attack Type: xss
+   Reward: 3527.3
+   Steps: 44
+   Intelligence: 76.0
+   Actions: fake_data, fake_data, fake_data, fake_error, fake_error...
+
+3. Episode #1234
+   Attack Type: xss
+   Reward: 3462.6
+   Steps: 47
+   Intelligence: 71.0
+   Actions: respond_realistic, fake_data, fake_data, fake_data, fake_data...
+
+4. Episode #1240
+   Attack Type: command_injection
+   Reward: 3359.3
+   Steps: 39
+   Intelligence: 67.0
+   Actions: fake_data, fake_data, fake_data, fake_data, fake_data...
+
+5. Episode #1241
+   Attack Type: directory_traversal
+   Reward: 3049.1
+   Steps: 39
+   Intelligence: 59.0
+   Actions: fake_data, fake_data, fake_data, fake_data, redirect_deep...
+
+6. Episode #1238
+   Attack Type: command_injection
+   Reward: 2732.8
+   Steps: 34
+   Intelligence: 58.0
+   Actions: delay_response, fake_data, fake_data, fake_data, redirect_deep...
+
+7. Episode #1235
+   Attack Type: sql_injection
+   Reward: 2720.0
+   Steps: 39
+   Intelligence: 59.0
+   Actions: fake_error, fake_error, delay_response, fake_error, fake_error...
+
+8. Episode #1237
+   Attack Type: ddos
+   Reward: 2581.8
+   Steps: 39
+   Intelligence: 59.0
+   Actions: fake_data, fake_data, respond_realistic, fake_data, fake_data...
+
+================================================================================
+END OF REPORT
+================================================================================

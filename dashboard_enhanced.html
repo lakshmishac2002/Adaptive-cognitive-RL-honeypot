@@ -1,0 +1,3514 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RL Honeypot - Dashboard</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", -apple-system, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+      .container {
+        padding: 20px;
+        max-width: 2000px;
+        margin: 0 auto;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding: 20px;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border-radius: 12px;
+        border: 1px solid #334155;
+      }
+      .header h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+      .header-sub {
+        color: #94a3b8;
+        font-size: 14px;
+      }
+      .status-badge {
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .logout-btn {
+        padding: 10px 20px;
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .logout-btn:hover {
+        background: rgba(239, 68, 68, 0.3);
+        border-color: rgba(239, 68, 68, 0.5);
+        transform: translateY(-2px);
+      }
+      .header-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .pulse {
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Control Buttons */
+      .controls {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border-radius: 12px;
+        border: 1px solid #334155;
+        flex-wrap: wrap;
+      }
+      .control-btn {
+        padding: 10px 20px;
+        border: 1px solid #334155;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        color: #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+      .control-btn:hover {
+        background: linear-gradient(135deg, #334155, #1e293b);
+        border-color: #3b82f6;
+        transform: translateY(-2px);
+      }
+      .control-btn:active {
+        transform: translateY(0);
+      }
+      .status-offline {
+        background: rgba(239, 68, 68, 0.2) !important;
+        color: #ef4444 !important;
+        border-color: rgba(239, 68, 68, 0.3) !important;
+      }
+      .status-offline .pulse {
+        background: #ef4444 !important;
+      }
+
+      /* Filters */
+      .filters {
+        display: flex;
+        gap: 10px;
+        flex: 1;
+      }
+      .filter-input,
+      .filter-select {
+        padding: 8px 12px;
+        background: #0f172a;
+        border: 1px solid #334155;
+        color: #e2e8f0;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .filter-input:focus,
+      .filter-select:focus {
+        outline: none;
+        border-color: #3b82f6;
+      }
+
+      /* Metrics */
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+      .metric-card {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s;
+      }
+      .metric-card:hover {
+        transform: translateY(-5px);
+        border-color: #3b82f6;
+      }
+      .metric-label {
+        font-size: 12px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .metric-value {
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .metric-change {
+        font-size: 13px;
+        color: #10b981;
+      }
+
+      /* Charts */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+      .chart-card {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 25px;
+      }
+      .chart-card.wide {
+        grid-column: span 2;
+      }
+      .chart-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+      }
+
+      /* Heatmap */
+      .heatmap-grid {
+        display: grid;
+        grid-template-columns: repeat(24, 1fr);
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .heatmap-cell {
+        aspect-ratio: 1;
+        border-radius: 3px;
+        background: #1e293b;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .heatmap-cell:hover {
+        transform: scale(1.2);
+        z-index: 10;
+      }
+      .heatmap-label {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 5px;
+      }
+
+      /* Attack Matrix */
+      .matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .matrix-table th,
+      .matrix-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #334155;
+      }
+      .matrix-table th {
+        color: #94a3b8;
+        font-size: 12px;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .matrix-table td {
+        font-size: 14px;
+      }
+      .success-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .badge-success {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+      }
+      .badge-fail {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+      }
+
+      /* Action Effectiveness */
+      .action-bar {
+        margin-bottom: 15px;
+      }
+      .action-bar-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        font-size: 13px;
+      }
+      .action-bar-bg {
+        height: 30px;
+        background: #1e293b;
+        border-radius: 6px;
+        overflow: hidden;
+        position: relative;
+      }
+      .action-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        transition: width 0.5s;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      /* Feed */
+      .feed {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 25px;
+      }
+      .feed-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        background: rgba(51, 65, 85, 0.3);
+        animation: slideIn 0.4s ease;
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      .feed-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        background: rgba(59, 130, 246, 0.2);
+        color: #3b82f6;
+      }
+      .feed-content {
+        flex: 1;
+      }
+      .feed-title {
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .feed-details {
+        font-size: 13px;
+        color: #94a3b8;
+      }
+      .feed-time {
+        font-size: 12px;
+        color: #64748b;
+      }
+
+      /* Attack Distribution */
+      .attack-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .attack-box {
+        padding: 15px;
+        background: rgba(51, 65, 85, 0.3);
+        border-radius: 8px;
+        border: 1px solid #334155;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .attack-box:hover {
+        border-color: #3b82f6;
+        transform: translateY(-2px);
+      }
+      .attack-box.filtered {
+        opacity: 0.3;
+      }
+      .attack-name {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-bottom: 8px;
+      }
+      .attack-count {
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .bar {
+        height: 4px;
+        background: #334155;
+        border-radius: 2px;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        transition: width 0.5s;
+      }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #334155;
+      }
+      .tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        transition: all 0.3s;
+        color: #94a3b8;
+      }
+      .tab:hover {
+        color: #e2e8f0;
+      }
+      .tab.active {
+        color: #3b82f6;
+        border-bottom-color: #3b82f6;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div style="display: flex; align-items: center; gap: 15px">
+          <div style="font-size: 48px; line-height: 1">🛡️</div>
+          <div>
+            <h1>Adaptive Cognitive RL Honeypot - Dashboard</h1>
+            <div class="header-sub">
+              Live monitoring • Episode #<span id="episodeNum">0</span> • Last
+              update: <span id="lastUpdate">--</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="status-badge" id="statusBadge">
+            <span class="pulse" id="statusPulse"></span>
+            <span id="statusText">CONNECTING...</span>
+          </div>
+          <button class="logout-btn" onclick="handleLogout()">
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls and Filters -->
+      <div class="controls">
+        <button class="control-btn" onclick="startMonitoring()">Start</button>
+        <button class="control-btn" onclick="stopMonitoring()">Stop</button>
+        <button class="control-btn" onclick="resetMetrics()">Reset</button>
+        <button class="control-btn" onclick="generateIntelligenceReport()">
+          Generate Intelligence Report
+        </button>
+        <button class="control-btn" onclick="downloadLogs()">
+          Download Logs
+        </button>
+        <button class="control-btn" onclick="downloadCSV()">Export CSV</button>
+
+        <div class="filters">
+          <input
+            type="text"
+            id="searchInput"
+            class="filter-input"
+            placeholder="Search by attack type or action..."
+            onkeyup="applyFilters()"
+          />
+          <select
+            id="attackFilter"
+            class="filter-select"
+            onchange="applyFilters()"
+          >
+            <option value="">All Attack Types</option>
+            <option value="port_scan">Port Scan</option>
+            <option value="ssh_bruteforce">SSH Bruteforce</option>
+            <option value="sql_injection">SQL Injection</option>
+            <option value="xss">XSS</option>
+            <option value="ddos">DDoS</option>
+            <option value="malware">Malware</option>
+            <option value="directory_traversal">Directory Traversal</option>
+            <option value="command_injection">Command Injection</option>
+            <option value="zero_day">Zero-Day</option>
+          </select>
+          <input
+            type="number"
+            id="minReward"
+            class="filter-input"
+            placeholder="Min Reward"
+            onchange="applyFilters()"
+          />
+          <input
+            type="number"
+            id="maxReward"
+            class="filter-input"
+            placeholder="Max Reward"
+            onchange="applyFilters()"
+          />
+          <button
+            class="control-btn"
+            onclick="clearFilters()"
+            style="white-space: nowrap"
+          >
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-label">Total Attacks</div>
+          <div class="metric-value" id="totalAttacks">--</div>
+          <div class="metric-change">Episodes handled</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Avg Engagement</div>
+          <div class="metric-value" id="avgEngagement">--</div>
+          <div class="metric-change">Steps per episode</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Avg Reward</div>
+          <div class="metric-value" id="reward">--</div>
+          <div class="metric-change">Mean performance</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Peak Reward</div>
+          <div class="metric-value" id="peakReward">--</div>
+          <div class="metric-change" id="peakAttackType">Best performance</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Intelligence</div>
+          <div class="metric-value" id="intel">--</div>
+          <div class="metric-change">Data gathered</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('overview')">Overview</div>
+        <div class="tab" onclick="switchTab('analytics')">Analytics</div>
+        <div class="tab" onclick="switchTab('effectiveness')">
+          Effectiveness
+        </div>
+        <div class="tab" onclick="switchTab('feed')">Live Feed</div>
+        <div class="tab" onclick="switchTab('demo')">SQL Injection Demo</div>
+        <div class="tab" onclick="switchTab('xss-demo')">XSS Demo</div>
+        <div class="tab" onclick="switchTab('portscan-demo')">
+          Port Scan Demo
+        </div>
+      </div>
+
+      <!-- Tab Content: Overview -->
+      <div id="tab-overview" class="tab-content active">
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <div class="chart-title">Episode Performance (Last 50)</div>
+            <canvas id="chart" width="1600" height="300"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Attack Distribution (Click to Filter)</div>
+            <div class="attack-grid" id="attackGrid"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Recent Statistics</div>
+            <div id="statsContent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Analytics -->
+      <div id="tab-analytics" class="tab-content">
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <div class="chart-title">Attack Heatmap (Last 24 Hours)</div>
+            <div id="heatmapContainer"></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="chart-title">Attack Success Matrix</div>
+            <table class="matrix-table" id="successMatrix"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Effectiveness -->
+      <div id="tab-effectiveness" class="tab-content">
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <div class="chart-title">Action Effectiveness by Attack Type</div>
+            <div id="actionEffectiveness"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Feed -->
+      <div id="tab-feed" class="tab-content">
+        <div class="feed">
+          <div class="chart-title">Live Activity Feed</div>
+          <div id="feedContainer"></div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Demo -->
+      <div id="tab-demo" class="tab-content">
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <div class="chart-title">SQL Injection Attack Demonstration</div>
+            <p style="color: #94a3b8; margin-bottom: 20px; font-size: 14px">
+              This demonstration shows how SQL injection attacks work and how
+              the honeypot detects them.
+            </p>
+
+            <!-- Vulnerable Query Display -->
+            <div
+              style="
+                background: rgba(239, 68, 68, 0.1);
+                border: 1px solid rgba(239, 68, 68, 0.3);
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 20px;
+              "
+            >
+              <div
+                style="
+                  color: #ef4444;
+                  font-weight: 600;
+                  margin-bottom: 10px;
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                "
+              >
+                <span style="font-size: 20px">⚠️</span>
+                <span>Vulnerable SQL Query (Demo Only)</span>
+              </div>
+              <pre
+                style="
+                  background: #0f172a;
+                  padding: 15px;
+                  border-radius: 6px;
+                  overflow-x: auto;
+                  color: #e2e8f0;
+                  font-family: 'Courier New', monospace;
+                  font-size: 13px;
+                  margin: 0;
+                "
+              >SELECT * FROM users WHERE username = '<span id="demoUsername" style="color: #fbbf24;">user_input</span>' AND password = '<span id="demoPassword" style="color: #fbbf24;">user_password</span>'</pre>
+            </div>
+
+            <!-- Input Form -->
+            <div
+              style="
+                background: rgba(51, 65, 85, 0.3);
+                border: 1px solid #334155;
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 20px;
+              "
+            >
+              <div style="margin-bottom: 15px">
+                <label
+                  style="
+                    display: block;
+                    margin-bottom: 8px;
+                    color: #94a3b8;
+                    font-size: 13px;
+                    font-weight: 600;
+                  "
+                  >Username Input:</label
+                >
+                <input
+                  type="text"
+                  id="sqlUsername"
+                  class="filter-input"
+                  style="width: 100%; font-family: 'Courier New', monospace"
+                  placeholder="Enter username or injection payload..."
+                  value="admin"
+                />
+              </div>
+              <div style="margin-bottom: 15px">
+                <label
+                  style="
+                    display: block;
+                    margin-bottom: 8px;
+                    color: #94a3b8;
+                    font-size: 13px;
+                    font-weight: 600;
+                  "
+                  >Password Input:</label
+                >
+                <input
+                  type="text"
+                  id="sqlPassword"
+                  class="filter-input"
+                  style="width: 100%; font-family: 'Courier New', monospace"
+                  placeholder="Enter password or injection payload..."
+                  value="password123"
+                />
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                <button class="control-btn" onclick="executeNormalQuery()">
+                  Execute Normal Query
+                </button>
+                <button
+                  class="control-btn"
+                  style="background: linear-gradient(135deg, #7c2d12, #991b1b)"
+                  onclick="executeSQLInjection1()"
+                >
+                  Demo: Basic Bypass (OR 1=1)
+                </button>
+                <button
+                  class="control-btn"
+                  style="background: linear-gradient(135deg, #7c2d12, #991b1b)"
+                  onclick="executeSQLInjection2()"
+                >
+                  Demo: UNION Attack
+                </button>
+                <button
+                  class="control-btn"
+                  style="background: linear-gradient(135deg, #7c2d12, #991b1b)"
+                  onclick="executeSQLInjection3()"
+                >
+                  Demo: Comment Bypass
+                </button>
+                <button
+                  class="control-btn"
+                  style="background: linear-gradient(135deg, #7c2d12, #991b1b)"
+                  onclick="executeSQLInjection4()"
+                >
+                  Demo: Blind SQLi (Time-Based)
+                </button>
+                <button
+                  class="control-btn"
+                  style="background: linear-gradient(135deg, #7c2d12, #991b1b)"
+                  onclick="executeSQLInjection5()"
+                >
+                  Demo: Stacked Queries
+                </button>
+              </div>
+            </div>
+
+            <!-- Result Display -->
+            <div
+              style="
+                background: rgba(51, 65, 85, 0.3);
+                border: 1px solid #334155;
+                border-radius: 8px;
+                padding: 20px;
+              "
+            >
+              <div
+                style="
+                  font-weight: 600;
+                  margin-bottom: 15px;
+                  color: #e2e8f0;
+                  font-size: 16px;
+                "
+              >
+                Query Execution Result:
+              </div>
+              <div
+                id="sqlResult"
+                style="
+                  background: #0f172a;
+                  padding: 20px;
+                  border-radius: 6px;
+                  min-height: 100px;
+                  font-family: 'Courier New', monospace;
+                  font-size: 13px;
+                  color: #94a3b8;
+                "
+              >
+                Ready to execute query...
+              </div>
+              <div
+                id="honeypotDetection"
+                style="
+                  margin-top: 15px;
+                  padding: 15px;
+                  border-radius: 6px;
+                  display: none;
+                "
+              >
+                <div
+                  style="
+                    font-weight: 600;
+                    margin-bottom: 8px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <span style="font-size: 20px">🛡️</span>
+                  <span>Honeypot Detection Analysis</span>
+                </div>
+                <div id="honeypotDetails"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: XSS Demo -->
+      <div id="tab-xss-demo" class="tab-content">
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <div class="chart-title">
+              Cross-Site Scripting (XSS) Attack Demonstration
+            </div>
+            <p style="color: #94a3b8; margin-bottom: 20px; font-size: 14px">
+              This demonstration shows how XSS attacks inject malicious scripts
+              into web applications and how the honeypot detects and blocks
+              them.
+            </p>
+
+            <!-- Vulnerable Input Display -->
+            <div
+              style="
+                background: rgba(139, 92, 246, 0.1);
+                border: 1px solid rgba(139, 92, 246, 0.3);
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 20px;
+              "
+            >
+              <div
+                style="
+                  color: #8b5cf6;
+                  font-weight: 600;
+                  margin-bottom: 10px;
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                "
+              >
+                <span style="font-size: 20px">⚠️</span>
+                <span>Vulnerable User Input (Demo Only)</span>
+              </div>
+              <pre
+                style="
+                  background: #0f172a;
+                  padding: 15px;
+                  border-radius: 6px;
+                  overflow-x: auto;
+                  color: #e2e8f0;
+                  font-family: 'Courier New', monospace;
+                  font-size: 13px;
+                  margin: 0;
+                "
+              >&lt;div class="user-comment"&gt;<span id="xssUserInput" style="color: #fbbf24;">user_input_here</span>&lt;/div&gt;</pre>
+            </div>
+
+            <!-- Input Form -->
+            <div
+              style="
+                background: rgba(51, 65, 85, 0.3);
+                border: 1px solid #334155;
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 20px;
+              "
+            >
+              <div style="margin-bottom: 15px">
+                <label
+                  style="
+                    display: block;
+                    color: #94a3b8;
+                    margin-bottom: 8px;
+                    font-size: 14px;
+                  "
+                  >User Comment:</label
+                >
+                <input
+                  type="text"
+                  id="xssCommentInput"
+                  placeholder="Enter your comment..."
+                  style="
+                    width: 100%;
+                    padding: 12px;
+                    background: #1e293b;
+                    border: 1px solid #334155;
+                    border-radius: 6px;
+                    color: #e2e8f0;
+                    font-size: 14px;
+                  "
+                />
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                <button
+                  class="control-btn"
+                  onclick="submitXSSComment()"
+                  style="background: linear-gradient(135deg, #6366f1, #8b5cf6)"
+                >
+                  Submit Comment
+                </button>
+                <button
+                  class="control-btn"
+                  onclick="executeXSSReflectedDemo()"
+                  style="background: linear-gradient(135deg, #6b21a8, #7e22ce)"
+                >
+                  Demo: Reflected XSS
+                </button>
+                <button
+                  class="control-btn"
+                  onclick="executeXSSStoredDemo()"
+                  style="background: linear-gradient(135deg, #5b21b6, #6d28d9)"
+                >
+                  Demo: Stored XSS
+                </button>
+                <button
+                  class="control-btn"
+                  onclick="executeXSSDOMDemo()"
+                  style="background: linear-gradient(135deg, #4c1d95, #5b21b6)"
+                >
+                  Demo: DOM-Based XSS
+                </button>
+              </div>
+            </div>
+
+            <!-- Result Display -->
+            <div
+              style="
+                background: rgba(51, 65, 85, 0.3);
+                border: 1px solid #334155;
+                border-radius: 8px;
+                padding: 20px;
+              "
+            >
+              <div
+                style="
+                  font-weight: 600;
+                  margin-bottom: 15px;
+                  color: #e2e8f0;
+                  font-size: 16px;
+                "
+              >
+                XSS Attack Result:
+              </div>
+              <div
+                id="xssResult"
+                style="
+                  background: #0f172a;
+                  padding: 15px;
+                  border-radius: 6px;
+                  color: #94a3b8;
+                  min-height: 60px;
+                  font-family: 'Courier New', monospace;
+                  font-size: 13px;
+                "
+              >
+                Ready to demonstrate XSS attacks...
+              </div>
+              <div
+                id="xssDetection"
+                style="
+                  margin-top: 15px;
+                  display: none;
+                  background: rgba(239, 68, 68, 0.1);
+                  border: 1px solid rgba(239, 68, 68, 0.3);
+                  border-radius: 8px;
+                  padding: 20px;
+                "
+              >
+                <div
+                  style="
+                    font-weight: 600;
+                    margin-bottom: 8px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <span style="font-size: 20px">🛡️</span>
+                  <span>Honeypot Detection Analysis</span>
+                </div>
+                <div id="xssDetails"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Port Scan Demo -->
+      <div id="tab-portscan-demo" class="tab-content">
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <div class="chart-title">Port Scan Attack Demonstration</div>
+            <p style="color: #94a3b8; margin-bottom: 20px; font-size: 14px">
+              This demonstration shows how port scanning works as a
+              reconnaissance technique and how the honeypot detects scanning
+              patterns.
+            </p>
+
+            <!-- Target Display -->
+            <div
+              style="
+                background: rgba(12, 74, 110, 0.1);
+                border: 1px solid rgba(12, 74, 110, 0.3);
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 20px;
+              "
+            >
+              <div
+                style="
+                  color: #0ea5e9;
+                  font-weight: 600;
+                  margin-bottom: 10px;
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                "
+              >
+                <span style="font-size: 20px">🎯</span>
+                <span>Scan Target</span>
+              </div>
+              <pre
+                style="
+                  background: #0f172a;
+                  padding: 15px;
+                  border-radius: 6px;
+                  overflow-x: auto;
+                  color: #e2e8f0;
+                  font-family: 'Courier New', monospace;
+                  font-size: 13px;
+                  margin: 0;
+                "
+              >Target IP: <span id="scanTargetIP" style="color: #fbbf24;">192.168.1.100</span>
+Port Range: <span style="color: #10b981;">1-65535</span>
+Scan Type: <span style="color: #f59e0b;">TCP SYN Scan (Stealth)</span></pre>
+            </div>
+
+            <!-- Scan Controls -->
+            <div
+              style="
+                background: rgba(51, 65, 85, 0.3);
+                border: 1px solid #334155;
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 20px;
+              "
+            >
+              <div style="margin-bottom: 15px">
+                <label
+                  style="
+                    display: block;
+                    color: #94a3b8;
+                    margin-bottom: 8px;
+                    font-size: 14px;
+                  "
+                  >Target IP Address:</label
+                >
+                <input
+                  type="text"
+                  id="portScanIP"
+                  value="192.168.1.100"
+                  placeholder="Enter target IP..."
+                  style="
+                    width: 100%;
+                    padding: 12px;
+                    background: #1e293b;
+                    border: 1px solid #334155;
+                    border-radius: 6px;
+                    color: #e2e8f0;
+                    font-size: 14px;
+                  "
+                />
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                <button
+                  class="control-btn"
+                  onclick="executeTCPScanDemo()"
+                  style="background: linear-gradient(135deg, #0c4a6e, #075985)"
+                >
+                  Demo: TCP SYN Scan
+                </button>
+                <button
+                  class="control-btn"
+                  onclick="executeUDPScanDemo()"
+                  style="background: linear-gradient(135deg, #0369a1, #0c4a6e)"
+                >
+                  Demo: UDP Scan
+                </button>
+                <button
+                  class="control-btn"
+                  onclick="executeStealthScanDemo()"
+                  style="background: linear-gradient(135deg, #075985, #0e7490)"
+                >
+                  Demo: Stealth Scan
+                </button>
+                <button
+                  class="control-btn"
+                  onclick="executeAggressiveScanDemo()"
+                  style="background: linear-gradient(135deg, #dc2626, #b91c1c)"
+                >
+                  Demo: Aggressive Scan
+                </button>
+              </div>
+            </div>
+
+            <!-- Result Display -->
+            <div
+              style="
+                background: rgba(51, 65, 85, 0.3);
+                border: 1px solid #334155;
+                border-radius: 8px;
+                padding: 20px;
+              "
+            >
+              <div
+                style="
+                  font-weight: 600;
+                  margin-bottom: 15px;
+                  color: #e2e8f0;
+                  font-size: 16px;
+                "
+              >
+                Port Scan Result:
+              </div>
+              <div
+                id="portScanResult"
+                style="
+                  background: #0f172a;
+                  padding: 15px;
+                  border-radius: 6px;
+                  color: #94a3b8;
+                  min-height: 60px;
+                  font-family: 'Courier New', monospace;
+                  font-size: 13px;
+                "
+              >
+                Ready to demonstrate port scanning...
+              </div>
+              <div
+                id="portScanDetection"
+                style="
+                  margin-top: 15px;
+                  display: none;
+                  background: rgba(239, 68, 68, 0.1);
+                  border: 1px solid rgba(239, 68, 68, 0.3);
+                  border-radius: 8px;
+                  padding: 20px;
+                "
+              >
+                <div
+                  style="
+                    font-weight: 600;
+                    margin-bottom: 8px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <span style="font-size: 20px">🛡️</span>
+                  <span>Honeypot Detection Analysis</span>
+                </div>
+                <div id="portScanDetails"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Logout function
+      function handleLogout() {
+        if (confirm("Are you sure you want to logout?")) {
+          // Clear all session data
+          localStorage.removeItem("honeypot_user");
+          localStorage.removeItem("honeypot_session");
+          sessionStorage.removeItem("honeypot_user");
+          sessionStorage.removeItem("honeypot_session");
+
+          // Redirect to login page
+          window.location.href = "login.html";
+        }
+      }
+
+      // Check if user is logged in
+      function checkAuth() {
+        const session =
+          localStorage.getItem("honeypot_session") ||
+          sessionStorage.getItem("honeypot_session");
+        if (session !== "active") {
+          window.location.href = "login.html";
+        }
+      }
+
+      // Check authentication on page load
+      window.addEventListener("load", checkAuth);
+
+      // API Configuration
+      const API_BASE = window.location.origin + "/api";
+
+      // Global state
+      let isConnected = false;
+      let allEpisodes = [];
+      let filteredEpisodes = [];
+      let selectedAttackTypes = new Set();
+      let currentTab = "overview";
+
+      // Canvas chart
+      const canvas = document.getElementById("chart");
+      const ctx = canvas.getContext("2d");
+      const data = [];
+
+      // Tab switching
+      function switchTab(tabName) {
+        currentTab = tabName;
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelector(`[onclick="switchTab('${tabName}')"]`)
+          .classList.add("active");
+        document.getElementById(`tab-${tabName}`).classList.add("active");
+
+        // Refresh data for specific tabs
+        if (tabName === "analytics") {
+          updateHeatmap();
+          updateSuccessMatrix();
+        } else if (tabName === "effectiveness") {
+          updateActionEffectiveness();
+        }
+      }
+
+      // Update connection status
+      function updateConnectionStatus(connected, monitoringActive = false) {
+        isConnected = connected;
+        const badge = document.getElementById("statusBadge");
+        const text = document.getElementById("statusText");
+
+        if (!connected) {
+          badge.classList.add("status-offline");
+          text.textContent = "OFFLINE";
+        } else if (!monitoringActive) {
+          badge.classList.remove("status-offline");
+          text.textContent = "IDLE";
+        } else {
+          badge.classList.remove("status-offline");
+          text.textContent = "ACTIVE";
+        }
+      }
+
+      // Check server status
+      async function checkStatus() {
+        try {
+          const response = await fetch(`${API_BASE}/status`);
+          if (!response.ok) throw new Error("API error");
+          const status = await response.json();
+          updateConnectionStatus(status.model_loaded, status.monitoring_active);
+          return status;
+        } catch (error) {
+          console.error("Error checking status:", error);
+          updateConnectionStatus(false);
+          return null;
+        }
+      }
+
+      // Fetch and update metrics
+      async function updateMetrics() {
+        try {
+          const response = await fetch(`${API_BASE}/metrics`);
+          if (!response.ok) throw new Error("API error");
+          const metrics = await response.json();
+
+          // Basic metrics
+          document.getElementById("totalAttacks").textContent =
+            metrics.episode_count;
+          document.getElementById("avgEngagement").textContent =
+            metrics.avg_engagement.toFixed(1);
+          document.getElementById("reward").textContent = Math.round(
+            metrics.avg_reward
+          )
+            .toString()
+            .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+          document.getElementById("intel").textContent =
+            metrics.intelligence.toFixed(1);
+          document.getElementById("episodeNum").textContent =
+            metrics.episode_count;
+          document.getElementById("lastUpdate").textContent =
+            new Date().toLocaleTimeString();
+
+          // Calculate peak reward from all episodes
+          if (allEpisodes.length > 0) {
+            const peakEpisode = allEpisodes.reduce(
+              (max, ep) => (ep.reward > max.reward ? ep : max),
+              allEpisodes[0]
+            );
+            document.getElementById("peakReward").textContent = Math.round(
+              peakEpisode.reward
+            )
+              .toString()
+              .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            document.getElementById("peakAttackType").textContent =
+              peakEpisode.attack_type.replace(/_/g, " ");
+          }
+        } catch (error) {
+          console.error("Error fetching metrics:", error);
+          updateConnectionStatus(false);
+        }
+      }
+
+      // Fetch episodes
+      async function updateEpisodes() {
+        try {
+          const response = await fetch(`${API_BASE}/episodes`);
+          if (!response.ok) throw new Error("API error");
+          const result = await response.json();
+
+          allEpisodes = result.episodes || [];
+          applyFilters();
+
+          // Update chart
+          data.length = 0;
+          filteredEpisodes.forEach((ep) => data.push(ep.reward));
+          drawChart();
+        } catch (error) {
+          console.error("Error fetching episodes:", error);
+          updateConnectionStatus(false);
+        }
+      }
+
+      // Apply filters
+      function applyFilters() {
+        const searchTerm = document
+          .getElementById("searchInput")
+          .value.toLowerCase()
+          .trim();
+        const attackFilter = document.getElementById("attackFilter").value;
+        const minReward =
+          parseFloat(document.getElementById("minReward").value) || -Infinity;
+        const maxReward =
+          parseFloat(document.getElementById("maxReward").value) || Infinity;
+
+        filteredEpisodes = allEpisodes.filter((ep) => {
+          // Search filter - search in attack type and actions
+          const matchesSearch =
+            !searchTerm ||
+            ep.attack_type
+              .toLowerCase()
+              .replace(/_/g, " ")
+              .includes(searchTerm) ||
+            ep.attack_type.toLowerCase().includes(searchTerm) ||
+            (ep.actions &&
+              ep.actions.some((a) => a.toLowerCase().includes(searchTerm)));
+
+          // Dropdown attack type filter
+          const matchesAttack =
+            !attackFilter || ep.attack_type === attackFilter;
+
+          // Reward range filter
+          const matchesReward =
+            ep.reward >= minReward && ep.reward <= maxReward;
+
+          // Click-to-filter from attack distribution boxes
+          const matchesSelected =
+            selectedAttackTypes.size === 0 ||
+            selectedAttackTypes.has(ep.attack_type);
+
+          return (
+            matchesSearch && matchesAttack && matchesReward && matchesSelected
+          );
+        });
+
+        // Update chart with filtered data
+        data.length = 0;
+        filteredEpisodes.forEach((ep) => data.push(ep.reward));
+        drawChart();
+
+        // Update stats
+        updateStats();
+
+        // Log for debugging
+        console.log(
+          `Filters applied: ${allEpisodes.length} -> ${filteredEpisodes.length} episodes`
+        );
+      }
+
+      // Clear all filters
+      function clearFilters() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("attackFilter").value = "";
+        document.getElementById("minReward").value = "";
+        document.getElementById("maxReward").value = "";
+        selectedAttackTypes.clear();
+        applyFilters();
+        updateAttackDistribution();
+      }
+
+      // Draw chart
+      function drawChart() {
+        if (data.length === 0) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "16px Inter";
+          ctx.textAlign = "center";
+          ctx.fillText(
+            "No data available",
+            canvas.width / 2,
+            canvas.height / 2
+          );
+          return;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const max = Math.max(...data);
+        const min = Math.min(...data);
+        const range = max - min || 1;
+
+        // Draw grid lines
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+          const y = (i / 5) * canvas.height;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+
+        // Draw line
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+
+        data.forEach((val, i) => {
+          const x = (i / (data.length - 1 || 1)) * canvas.width;
+          const y =
+            canvas.height -
+            ((val - min) / range) * canvas.height * 0.9 -
+            canvas.height * 0.05;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+
+        ctx.stroke();
+
+        // Fill area
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, "rgba(59, 130, 246, 0.3)");
+        gradient.addColorStop(1, "rgba(59, 130, 246, 0)");
+        ctx.fillStyle = gradient;
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.lineTo(0, canvas.height);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Update attack distribution
+      async function updateAttackDistribution() {
+        try {
+          const response = await fetch(`${API_BASE}/attacks`);
+          if (!response.ok) throw new Error("API error");
+          const result = await response.json();
+
+          const dist = result.distribution;
+          const total = result.total || 1;
+          const grid = document.getElementById("attackGrid");
+          grid.innerHTML = "";
+
+          const attackMap = {
+            port_scan: "Port Scan",
+            ssh_bruteforce: "SSH Bruteforce",
+            sql_injection: "SQL Injection",
+            xss: "XSS",
+            ddos: "DDoS",
+            malware: "Malware",
+            directory_traversal: "Dir Traversal",
+            command_injection: "Cmd Injection",
+            zero_day: "Zero-Day",
+          };
+
+          for (const [attack, name] of Object.entries(attackMap)) {
+            const count = dist[attack] || 0;
+            const percentage = total > 0 ? (count / total) * 100 : 0;
+
+            const box = document.createElement("div");
+            box.className = "attack-box";
+            if (
+              selectedAttackTypes.size > 0 &&
+              !selectedAttackTypes.has(attack)
+            ) {
+              box.classList.add("filtered");
+            }
+            box.onclick = () => toggleAttackFilter(attack);
+            box.innerHTML = `
+                        <div class="attack-name">${name}</div>
+                        <div class="attack-count">${count}</div>
+                        <div class="bar"><div class="bar-fill" style="width: ${percentage}%"></div></div>
+                    `;
+            grid.appendChild(box);
+          }
+        } catch (error) {
+          console.error("Error fetching attack distribution:", error);
+          updateConnectionStatus(false);
+        }
+      }
+
+      // Toggle attack filter
+      function toggleAttackFilter(attackType) {
+        if (selectedAttackTypes.has(attackType)) {
+          selectedAttackTypes.delete(attackType);
+        } else {
+          selectedAttackTypes.add(attackType);
+        }
+        applyFilters();
+        updateAttackDistribution();
+      }
+
+      // Update stats
+      function updateStats() {
+        const container = document.getElementById("statsContent");
+        if (filteredEpisodes.length === 0) {
+          container.innerHTML =
+            '<p style="color: #ef4444; font-size: 14px;">No episodes match current filters. Try adjusting your search or filter criteria.</p>';
+          return;
+        }
+
+        const avgReward =
+          filteredEpisodes.reduce((sum, ep) => sum + ep.reward, 0) /
+          filteredEpisodes.length;
+        const avgSteps =
+          filteredEpisodes.reduce((sum, ep) => sum + ep.steps, 0) /
+          filteredEpisodes.length;
+        const stealthCount = filteredEpisodes.filter(
+          (ep) => ep.stealth_maintained
+        ).length;
+        const stealthRate = (stealthCount / filteredEpisodes.length) * 100;
+
+        const filterActive = filteredEpisodes.length !== allEpisodes.length;
+        const filterBadge = filterActive
+          ? `<span style="background: rgba(59, 130, 246, 0.2); color: #3b82f6; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-left: 8px;">FILTERED</span>`
+          : "";
+
+        container.innerHTML = `
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #94a3b8; font-size: 12px;">Episodes Showing ${filterBadge}</div>
+                    <div style="font-size: 24px; font-weight: 700;">${
+                      filteredEpisodes.length
+                    } <span style="font-size: 14px; color: #64748b;">/ ${
+          allEpisodes.length
+        }</span></div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #94a3b8; font-size: 12px;">Average Reward</div>
+                    <div style="font-size: 24px; font-weight: 700;">${avgReward.toFixed(
+                      0
+                    )}</div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #94a3b8; font-size: 12px;">Average Steps</div>
+                    <div style="font-size: 24px; font-weight: 700;">${avgSteps.toFixed(
+                      1
+                    )}</div>
+                </div>
+                <div>
+                    <div style="color: #94a3b8; font-size: 12px;">Stealth Rate</div>
+                    <div style="font-size: 24px; font-weight: 700;">${stealthRate.toFixed(
+                      1
+                    )}%</div>
+                </div>
+            `;
+      }
+
+      // Update heatmap
+      function updateHeatmap() {
+        const container = document.getElementById("heatmapContainer");
+        if (allEpisodes.length === 0) {
+          container.innerHTML =
+            '<p style="color: #64748b;">No episode data available</p>';
+          return;
+        }
+
+        // Create 7 days x 24 hours heatmap
+        const heatmapData = Array(7)
+          .fill(null)
+          .map(() => Array(24).fill(0));
+
+        // Count attacks per hour - use current data, not just last 7 days
+        allEpisodes.forEach((ep) => {
+          if (!ep.timestamp) return;
+          const date = new Date(ep.timestamp);
+          const dayOfWeek = date.getDay();
+          const hour = date.getHours();
+          heatmapData[dayOfWeek][hour]++;
+        });
+
+        const maxCount = Math.max(...heatmapData.flat());
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+        // Build improved heatmap layout
+        let html = '<div style="overflow-x: auto;">';
+        html += '<div style="display: inline-block; min-width: 100%;">';
+
+        // Hour labels at top
+        html +=
+          '<div style="display: flex; margin-left: 60px; margin-bottom: 8px;">';
+        for (let h = 0; h < 24; h++) {
+          html += `<div style="width: 30px; text-align: center; font-size: 10px; color: #64748b;">${h}</div>`;
+        }
+        html += "</div>";
+
+        // Days with heatmap cells
+        days.forEach((day, dayIdx) => {
+          html +=
+            '<div style="display: flex; align-items: center; margin-bottom: 4px;">';
+          html += `<div style="width: 50px; font-size: 12px; color: #94a3b8; text-align: right; padding-right: 10px;">${day}</div>`;
+          html += '<div style="display: flex; gap: 2px;">';
+
+          heatmapData[dayIdx].forEach((count, hour) => {
+            const intensity = maxCount > 0 ? count / maxCount : 0;
+            const color =
+              count === 0
+                ? "#1e293b"
+                : `rgba(59, 130, 246, ${0.2 + intensity * 0.8})`;
+            html += `<div style="width: 28px; height: 28px; background: ${color}; border-radius: 3px; cursor: pointer; transition: all 0.2s;"
+                     title="${day} ${hour}:00 - ${count} attack${
+              count !== 1 ? "s" : ""
+            }"
+                     onmouseover="this.style.transform='scale(1.2)'; this.style.zIndex='10';"
+                     onmouseout="this.style.transform='scale(1)'; this.style.zIndex='1';"></div>`;
+          });
+
+          html += "</div></div>";
+        });
+
+        // Legend
+        html +=
+          '<div style="margin-top: 20px; display: flex; align-items: center; gap: 10px; font-size: 11px; color: #94a3b8;">';
+        html += "<span>Less</span>";
+        for (let i = 0; i <= 4; i++) {
+          const intensity = i / 4;
+          const color =
+            i === 0
+              ? "#1e293b"
+              : `rgba(59, 130, 246, ${0.2 + intensity * 0.8})`;
+          html += `<div style="width: 20px; height: 20px; background: ${color}; border-radius: 3px;"></div>`;
+        }
+        html += "<span>More</span>";
+        html += "</div>";
+
+        html += "</div></div>";
+        container.innerHTML = html;
+      }
+
+      // Update success matrix
+      function updateSuccessMatrix() {
+        const table = document.getElementById("successMatrix");
+        if (allEpisodes.length === 0) {
+          table.innerHTML =
+            '<tr><td colspan="5" style="text-align: center; color: #64748b;">No episode data available</td></tr>';
+          return;
+        }
+
+        const attackTypes = [
+          ...new Set(allEpisodes.map((ep) => ep.attack_type)),
+        ];
+        const matrix = {};
+
+        attackTypes.forEach((type) => {
+          const episodes = allEpisodes.filter((ep) => ep.attack_type === type);
+          const successful = episodes.filter(
+            (ep) => ep.reward > 800 && ep.stealth_maintained
+          ).length;
+          const failed = episodes.length - successful;
+          const avgReward =
+            episodes.reduce((sum, ep) => sum + ep.reward, 0) / episodes.length;
+          const stealthRate =
+            (episodes.filter((ep) => ep.stealth_maintained).length /
+              episodes.length) *
+            100;
+
+          matrix[type] = {
+            total: episodes.length,
+            successful,
+            failed,
+            avgReward,
+            stealthRate,
+            successRate: (successful / episodes.length) * 100,
+          };
+        });
+
+        let html = `
+                <thead>
+                    <tr>
+                        <th>Attack Type</th>
+                        <th>Total</th>
+                        <th>Success / Fail</th>
+                        <th>Avg Reward</th>
+                        <th>Stealth Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+            `;
+
+        Object.entries(matrix)
+          .sort((a, b) => b[1].successRate - a[1].successRate)
+          .forEach(([type, stats]) => {
+            const typeName = type
+              .replace(/_/g, " ")
+              .replace(/\b\w/g, (l) => l.toUpperCase());
+            html += `
+                    <tr>
+                        <td style="font-weight: 600;">${typeName}</td>
+                        <td>${stats.total}</td>
+                        <td>
+                            <span class="success-badge badge-success">${
+                              stats.successful
+                            }</span>
+                            <span class="success-badge badge-fail">${
+                              stats.failed
+                            }</span>
+                        </td>
+                        <td>${stats.avgReward.toFixed(0)}</td>
+                        <td>${stats.stealthRate.toFixed(1)}%</td>
+                    </tr>
+                `;
+          });
+
+        html += "</tbody>";
+        table.innerHTML = html;
+      }
+
+      // Update action effectiveness
+      function updateActionEffectiveness() {
+        const container = document.getElementById("actionEffectiveness");
+        if (allEpisodes.length === 0) {
+          container.innerHTML =
+            '<p style="color: #64748b;">No episode data available</p>';
+          return;
+        }
+
+        // Calculate action usage and effectiveness
+        const actionStats = {};
+
+        allEpisodes.forEach((ep) => {
+          ep.actions.forEach((action) => {
+            if (!actionStats[action]) {
+              actionStats[action] = {
+                count: 0,
+                totalReward: 0,
+                stealthMaintained: 0,
+              };
+            }
+            actionStats[action].count++;
+            actionStats[action].totalReward += ep.reward / ep.actions.length;
+            if (ep.stealth_maintained) {
+              actionStats[action].stealthMaintained++;
+            }
+          });
+        });
+
+        // Sort by usage
+        const sorted = Object.entries(actionStats).sort(
+          (a, b) => b[1].count - a[1].count
+        );
+        const maxCount = sorted[0]?.[1].count || 1;
+
+        let html = "";
+        sorted.slice(0, 15).forEach(([action, stats]) => {
+          const avgReward = stats.totalReward / stats.count;
+          const stealthRate = (stats.stealthMaintained / stats.count) * 100;
+          const percentage = (stats.count / maxCount) * 100;
+
+          html += `
+                    <div class="action-bar">
+                        <div class="action-bar-label">
+                            <span style="font-weight: 600;">${action.replace(
+                              /_/g,
+                              " "
+                            )}</span>
+                            <span style="color: #94a3b8;">${
+                              stats.count
+                            } uses • Avg Reward: ${avgReward.toFixed(
+            0
+          )} • Stealth: ${stealthRate.toFixed(0)}%</span>
+                        </div>
+                        <div class="action-bar-bg">
+                            <div class="action-bar-fill" style="width: ${percentage}%">${
+            stats.count
+          }</div>
+                        </div>
+                    </div>
+                `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      // Update live feed
+      async function updateFeed() {
+        try {
+          const response = await fetch(`${API_BASE}/feed`);
+          if (!response.ok) throw new Error("API error");
+          const result = await response.json();
+
+          const feedContainer = document.getElementById("feedContainer");
+          feedContainer.innerHTML = "";
+
+          if (result.feed.length === 0) {
+            feedContainer.innerHTML =
+              '<p style="color: #64748b;">No recent activity</p>';
+            return;
+          }
+
+          result.feed.slice(0, 20).forEach((item) => {
+            const feedItem = document.createElement("div");
+            feedItem.className = "feed-item";
+            feedItem.innerHTML = `
+                        <div class="feed-content">
+                            <div class="feed-title">${item.title}</div>
+                            <div class="feed-details">${item.details}</div>
+                        </div>
+                        <div class="feed-time">${item.timestamp}</div>
+                    `;
+            feedContainer.appendChild(feedItem);
+          });
+        } catch (error) {
+          console.error("Error fetching feed:", error);
+          updateConnectionStatus(false);
+        }
+      }
+
+      // Download logs as JSON
+      async function downloadLogs() {
+        try {
+          const [episodes, attacks, metrics, status] = await Promise.all([
+            fetch(`${API_BASE}/episodes`).then((r) => r.json()),
+            fetch(`${API_BASE}/attacks`).then((r) => r.json()),
+            fetch(`${API_BASE}/metrics`).then((r) => r.json()),
+            fetch(`${API_BASE}/status`).then((r) => r.json()),
+          ]);
+
+          const logData = {
+            timestamp: new Date().toISOString(),
+            system_status: status,
+            current_metrics: metrics,
+            attack_distribution: attacks,
+            episode_history: episodes.episodes,
+            summary: {
+              total_episodes: episodes.count,
+              total_attacks: attacks.total,
+              success_rate: metrics.success_rate,
+              stealth_rate: metrics.stealth_rate,
+            },
+          };
+
+          const blob = new Blob([JSON.stringify(logData, null, 2)], {
+            type: "application/json",
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `honeypot-logs-${new Date()
+            .toISOString()
+            .replace(/[:.]/g, "-")}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (error) {
+          console.error("Error downloading logs:", error);
+          alert("Failed to download logs. Server may be offline.");
+        }
+      }
+
+      // Download as CSV
+      async function downloadCSV() {
+        try {
+          const response = await fetch(`${API_BASE}/episodes`);
+          const result = await response.json();
+
+          let csv =
+            "Episode,Source IP,Attack Type,Reward,Steps,Intelligence Count,Suspicious Level,Stealth Maintained,Timestamp,Actions,Credentials Tried,Commands Run,Paths Probed,File Transfer,Auth Success\n";
+
+          result.episodes.forEach((ep) => {
+            const g = ep.gathered || {};
+            csv += `${ep.episode},"${ep.source_ip || ''}","${ep.attack_type}",${ep.reward},${
+              ep.steps
+            },${ep.intelligence},${ep.suspicious_level},${
+              ep.stealth_maintained
+            },"${ep.timestamp}","${ep.actions.join("; ")}","${
+              (g.credentials || []).join("; ")
+            }","${
+              (g.commands || []).join("; ")
+            }","${
+              (g.paths || []).join("; ")
+            }",${g.file_transfer || false},${g.auth_success || false}\n`;
+          });
+
+          const blob = new Blob([csv], { type: "text/csv" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `honeypot-episodes-${new Date()
+            .toISOString()
+            .replace(/[:.]/g, "-")}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (error) {
+          console.error("Error downloading CSV:", error);
+          alert("Failed to download CSV. Server may be offline.");
+        }
+      }
+
+      // Control functions
+      async function startMonitoring() {
+        try {
+          const response = await fetch(`${API_BASE}/start`, { method: "POST" });
+          const result = await response.json();
+          console.log("Start monitoring:", result);
+          setTimeout(checkStatus, 500);
+        } catch (error) {
+          console.error("Error starting monitoring:", error);
+          alert("Failed to start monitoring. Check server connection.");
+        }
+      }
+
+      async function stopMonitoring() {
+        try {
+          const response = await fetch(`${API_BASE}/stop`, { method: "POST" });
+          const result = await response.json();
+          console.log("Stop monitoring:", result);
+
+          // Check if intelligence report was generated
+          if (result.reports) {
+            alert(
+              `Monitoring stopped!\n\nIntelligence reports generated:\n- JSON: ${result.reports.json}\n- TXT: ${result.reports.txt}\n\nCheck the intelligence_reports folder.`
+            );
+          }
+
+          setTimeout(checkStatus, 500);
+        } catch (error) {
+          console.error("Error stopping monitoring:", error);
+          alert("Failed to stop monitoring. Check server connection.");
+        }
+      }
+
+      async function generateIntelligenceReport() {
+        try {
+          const response = await fetch(`${API_BASE}/generate-report`, {
+            method: "POST",
+          });
+          const result = await response.json();
+
+          if (result.status === "success") {
+            alert(
+              `Intelligence report generated successfully!\n\nFiles created:\n- JSON: ${result.reports.json}\n- TXT: ${result.reports.txt}\n\nCheck the intelligence_reports folder.`
+            );
+          } else {
+            alert(`Failed to generate report: ${result.message}`);
+          }
+        } catch (error) {
+          console.error("Error generating report:", error);
+          alert(
+            "Failed to generate intelligence report. Check server connection."
+          );
+        }
+      }
+
+      async function resetMetrics() {
+        if (
+          !confirm(
+            "Are you sure you want to reset all metrics? This cannot be undone."
+          )
+        ) {
+          return;
+        }
+        try {
+          const response = await fetch(`${API_BASE}/reset`, { method: "POST" });
+          const result = await response.json();
+          console.log("Reset metrics:", result);
+          setTimeout(updateAll, 500);
+        } catch (error) {
+          console.error("Error resetting metrics:", error);
+          alert("Failed to reset metrics. Check server connection.");
+        }
+      }
+
+      // Update all data
+      async function updateAll() {
+        await checkStatus();
+        await updateMetrics();
+        await updateEpisodes();
+        await updateAttackDistribution();
+        await updateFeed();
+      }
+
+      // Initial load
+      updateAll();
+
+      // Update every 2 seconds
+      setInterval(updateAll, 2000);
+
+      // SQL Injection Demo Functions with Dynamic Simulation
+      let simulationInterval = null;
+
+      function simulateTyping(element, text, speed = 30) {
+        return new Promise((resolve) => {
+          let i = 0;
+          element.textContent = "";
+          const interval = setInterval(() => {
+            if (i < text.length) {
+              element.textContent += text[i];
+              i++;
+            } else {
+              clearInterval(interval);
+              resolve();
+            }
+          }, speed);
+        });
+      }
+
+      async function executeNormalQuery() {
+        const username = document.getElementById("sqlUsername").value;
+        const password = document.getElementById("sqlPassword").value;
+        const resultDiv = document.getElementById("sqlResult");
+        const detectionDiv = document.getElementById("honeypotDetection");
+
+        detectionDiv.style.display = "none";
+
+        // Show processing animation
+        resultDiv.innerHTML =
+          '<div style="color: #3b82f6;">⏳ Executing query...</div>';
+
+        await new Promise((resolve) => setTimeout(resolve, 800));
+
+        // Update the demo query display with animation
+        await simulateTyping(
+          document.getElementById("demoUsername"),
+          username,
+          20
+        );
+        await simulateTyping(
+          document.getElementById("demoPassword"),
+          password,
+          20
+        );
+
+        // Construct the query
+        const query = `SELECT * FROM users WHERE username = '${username}' AND password = '${password}'`;
+
+        // Show result with animation
+        resultDiv.innerHTML = `
+          <div style="color: #10b981; margin-bottom: 10px; animation: fadeIn 0.5s;">✓ Query executed successfully</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Final Query:</div>
+          <div style="background: rgba(15, 23, 42, 0.5); padding: 10px; border-radius: 4px; color: #e2e8f0; margin-bottom: 15px; animation: slideIn 0.4s;">${escapeHtml(
+            query
+          )}</div>
+          <div style="color: #94a3b8; margin-bottom: 10px;">Result:</div>
+          <div style="color: #64748b; animation: fadeIn 0.6s;">No matching user found (invalid credentials)</div>
+        `;
+      }
+
+      async function executeSQLInjection1() {
+        const payload = "' OR '1'='1";
+        const resultDiv = document.getElementById("sqlResult");
+        const detectionDiv = document.getElementById("honeypotDetection");
+
+        document.getElementById("sqlUsername").value = payload;
+        document.getElementById("sqlPassword").value = "anything";
+
+        // Show processing
+        resultDiv.innerHTML =
+          '<div style="color: #f59e0b;">⚠️ Analyzing query...</div>';
+        detectionDiv.style.display = "none";
+
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        // Animate payload injection
+        await simulateTyping(
+          document.getElementById("demoUsername"),
+          payload,
+          30
+        );
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await simulateTyping(
+          document.getElementById("demoPassword"),
+          "anything",
+          20
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        const query = `SELECT * FROM users WHERE username = '${payload}' AND password = 'anything'`;
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ SQL Injection Detected!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Injected Query:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 4px; color: #fbbf24; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3); animation: slideIn 0.4s;">${escapeHtml(
+            query
+          )}</div>
+          <div style="color: #94a3b8; margin-bottom: 10px;">Explanation:</div>
+          <div style="color: #e2e8f0; line-height: 1.6; animation: fadeIn 0.6s;">
+            The query becomes: <span style="color: #fbbf24;">WHERE username = '' OR '1'='1' AND ...</span><br />
+            Since '1'='1' is always TRUE, this bypasses authentication and returns ALL users.<br /><br />
+            <span style="color: #ef4444; font-weight: 600;">Attack successful - Logged in as admin without password!</span>
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        await showHoneypotDetectionWithRealActions("sql_injection", "High", [
+          "SQL syntax detected: OR clause",
+          "Boolean logic manipulation: '1'='1'",
+          "Authentication bypass attempt",
+          "Suspicious character sequence: quotes and operators",
+        ]);
+      }
+
+      async function executeSQLInjection2() {
+        const payload =
+          "' UNION SELECT username, password, email FROM admin_users--";
+        const resultDiv = document.getElementById("sqlResult");
+        const detectionDiv = document.getElementById("honeypotDetection");
+
+        document.getElementById("sqlUsername").value = payload;
+        document.getElementById("sqlPassword").value = "ignored";
+
+        resultDiv.innerHTML =
+          '<div style="color: #ef4444;">🔍 Processing complex query...</div>';
+        detectionDiv.style.display = "none";
+
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        await simulateTyping(
+          document.getElementById("demoUsername"),
+          payload,
+          25
+        );
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await simulateTyping(
+          document.getElementById("demoPassword"),
+          "ignored",
+          20
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        const query = `SELECT * FROM users WHERE username = '${payload}' AND password = 'ignored'`;
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ SQL Injection Detected - UNION Attack!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Injected Query:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 4px; color: #fbbf24; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3); overflow-x: auto; animation: slideIn 0.4s;">${escapeHtml(
+            query
+          )}</div>
+          <div style="color: #94a3b8; margin-bottom: 10px;">Explanation:</div>
+          <div style="color: #e2e8f0; line-height: 1.6; animation: fadeIn 0.6s;">
+            The UNION keyword combines results from multiple SELECT queries.<br>
+            The <span style="color: #fbbf24;">--</span> comment removes the rest of the original query.<br><br>
+            <span style="color: #ef4444; font-weight: 600;">Attack Result: Extracting admin data...</span><br><br>
+            <div id="extractedData" style="background: rgba(15, 23, 42, 0.5); padding: 10px; border-radius: 4px; margin-top: 10px;">
+              <div style="opacity: 0; animation: fadeIn 0.5s 0.5s forwards;">Retrieved sensitive data:</div>
+              <div style="opacity: 0; animation: fadeIn 0.5s 1s forwards;">- admin:hash123456</div>
+              <div style="opacity: 0; animation: fadeIn 0.5s 1.5s forwards;">- superuser:hash789012</div>
+              <div style="opacity: 0; animation: fadeIn 0.5s 2s forwards;">- root:hashABCDEF</div>
+            </div>
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        await showHoneypotDetectionWithRealActions(
+          "sql_injection",
+          "Critical",
+          [
+            "UNION keyword detected",
+            "SQL comment syntax (--) found",
+            "Attempt to access alternate table structure",
+            "Data exfiltration attempt",
+            "Multiple query combination detected",
+          ]
+        );
+      }
+
+      async function executeSQLInjection3() {
+        const payload = "admin'--";
+        const resultDiv = document.getElementById("sqlResult");
+        const detectionDiv = document.getElementById("honeypotDetection");
+
+        document.getElementById("sqlUsername").value = payload;
+        document.getElementById("sqlPassword").value = "ignored";
+
+        resultDiv.innerHTML =
+          '<div style="color: #f59e0b;">⚠️ Analyzing query...</div>';
+        detectionDiv.style.display = "none";
+
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        await simulateTyping(
+          document.getElementById("demoUsername"),
+          payload,
+          35
+        );
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await simulateTyping(
+          document.getElementById("demoPassword"),
+          "ignored",
+          20
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        const query = `SELECT * FROM users WHERE username = '${payload}' AND password = 'ignored'`;
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ SQL Injection Detected - Comment Bypass!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Injected Query:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 4px; color: #fbbf24; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3); animation: slideIn 0.4s;">${escapeHtml(
+            query
+          )}</div>
+          <div style="color: #94a3b8; margin-bottom: 10px;">Explanation:</div>
+          <div style="color: #e2e8f0; line-height: 1.6; animation: fadeIn 0.6s;">
+            The effective query becomes: <span style="color: #fbbf24;">WHERE username = 'admin'</span><br>
+            Everything after <span style="color: #fbbf24;">--</span> is treated as a comment and ignored.<br>
+            The password check is completely bypassed!<br><br>
+            <span style="color: #ef4444; font-weight: 600; animation: pulse 2s infinite;">Attack successful - Logged in as admin without knowing password!</span>
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        await showHoneypotDetectionWithRealActions("sql_injection", "High", [
+          "SQL comment syntax (--) detected",
+          "Password validation bypass attempt",
+          "Quote termination with comment",
+          "Authentication circumvention",
+        ]);
+      }
+
+      async function executeSQLInjection4() {
+        const payload = "admin' AND SLEEP(5)--";
+        const resultDiv = document.getElementById("sqlResult");
+        const detectionDiv = document.getElementById("honeypotDetection");
+
+        document.getElementById("sqlUsername").value = payload;
+        document.getElementById("sqlPassword").value = "ignored";
+
+        resultDiv.innerHTML =
+          '<div style="color: #f59e0b;">⚠️ Executing time-based injection...</div>';
+        detectionDiv.style.display = "none";
+
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        await simulateTyping(
+          document.getElementById("demoUsername"),
+          payload,
+          30
+        );
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await simulateTyping(
+          document.getElementById("demoPassword"),
+          "ignored",
+          20
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        const query = `SELECT * FROM users WHERE username = '${payload}' AND password = 'ignored'`;
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ Blind SQL Injection Detected - Time-Based!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Injected Query:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 4px; color: #fbbf24; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3); animation: slideIn 0.4s; overflow-x: auto;">${escapeHtml(
+            query
+          )}</div>
+          <div style="color: #94a3b8; margin-bottom: 10px;">Explanation:</div>
+          <div style="color: #e2e8f0; line-height: 1.6; animation: fadeIn 0.6s;">
+            The SLEEP(5) function delays execution if the condition is true.<br>
+            Attacker can infer data by measuring response time differences.<br><br>
+            <div id="timeProgress" style="background: rgba(15, 23, 42, 0.5); padding: 15px; border-radius: 4px; margin-top: 10px;">
+              <div style="color: #fbbf24; margin-bottom: 8px;">⏱️ Simulating 5-second delay...</div>
+              <div style="background: #1e293b; height: 20px; border-radius: 10px; overflow: hidden;">
+                <div id="timeBar" style="background: linear-gradient(90deg, #ef4444, #f59e0b); height: 100%; width: 0%; transition: width 0.1s;"></div>
+              </div>
+              <div id="timeCounter" style="color: #94a3b8; margin-top: 8px; font-size: 12px;">0.0s elapsed</div>
+            </div>
+          </div>
+        `;
+
+        // Simulate time-based delay with progress bar
+        let elapsed = 0;
+        const totalTime = 5000;
+        const interval = setInterval(() => {
+          elapsed += 100;
+          const percentage = (elapsed / totalTime) * 100;
+          document.getElementById("timeBar").style.width = percentage + "%";
+          document.getElementById("timeCounter").textContent =
+            (elapsed / 1000).toFixed(1) + "s elapsed";
+
+          if (elapsed >= totalTime) {
+            clearInterval(interval);
+            setTimeout(() => {
+              resultDiv.querySelector("#timeProgress").innerHTML = `
+                <div style="color: #ef4444; font-weight: 600;">✓ Delay detected: 5.0 seconds</div>
+                <div style="color: #e2e8f0; margin-top: 8px;">Response time analysis confirms database interaction!</div>
+              `;
+
+              setTimeout(() => {
+                showHoneypotDetectionWithRealActions(
+                  "sql_injection",
+                  "Critical",
+                  [
+                    "SLEEP/WAITFOR function detected",
+                    "Time-based inference attack",
+                    "Database response manipulation",
+                    "Blind data extraction attempt",
+                    "Unusual query execution time",
+                  ]
+                );
+              }, 500);
+            }, 200);
+          }
+        }, 100);
+      }
+
+      async function executeSQLInjection5() {
+        const payload = "admin'; DROP TABLE users;--";
+        const resultDiv = document.getElementById("sqlResult");
+        const detectionDiv = document.getElementById("honeypotDetection");
+
+        document.getElementById("sqlUsername").value = payload;
+        document.getElementById("sqlPassword").value = "ignored";
+
+        resultDiv.innerHTML =
+          '<div style="color: #ef4444;">⚠️ Processing stacked queries...</div>';
+        detectionDiv.style.display = "none";
+
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        await simulateTyping(
+          document.getElementById("demoUsername"),
+          payload,
+          35
+        );
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await simulateTyping(
+          document.getElementById("demoPassword"),
+          "ignored",
+          20
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        const query = `SELECT * FROM users WHERE username = '${payload}' AND password = 'ignored'`;
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">🔥 CRITICAL: Stacked Query SQL Injection!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Injected Query:</div>
+          <div style="background: rgba(239, 68, 68, 0.2); padding: 10px; border-radius: 4px; color: #fbbf24; margin-bottom: 15px; border: 2px solid rgba(239, 68, 68, 0.5); animation: slideIn 0.4s; overflow-x: auto;">${escapeHtml(
+            query
+          )}</div>
+          <div style="color: #94a3b8; margin-bottom: 10px;">Explanation:</div>
+          <div style="color: #e2e8f0; line-height: 1.6; animation: fadeIn 0.6s;">
+            The semicolon <span style="color: #fbbf24;">;</span> allows execution of multiple SQL statements.<br>
+            <span style="color: #ef4444; font-weight: 600;">DROP TABLE users</span> would delete the entire users table!<br><br>
+            <div id="destructiveActions" style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 4px; margin-top: 10px; border: 1px solid rgba(239, 68, 68, 0.3);">
+              <div style="color: #ef4444; font-weight: 600; margin-bottom: 10px;">🔥 Attempting destructive operation...</div>
+              <div id="step1" style="opacity: 0; animation: fadeIn 0.5s 0.5s forwards; margin-bottom: 8px;">
+                <span style="color: #fbbf24;">1.</span> Executing SELECT query...
+              </div>
+              <div id="step2" style="opacity: 0; animation: fadeIn 0.5s 1.2s forwards; margin-bottom: 8px;">
+                <span style="color: #fbbf24;">2.</span> Processing stacked query...
+              </div>
+              <div id="step3" style="opacity: 0; animation: fadeIn 0.5s 2s forwards; margin-bottom: 8px;">
+                <span style="color: #ef4444; font-weight: 600;">3.</span> <span style="text-decoration: line-through;">DROP TABLE users</span>
+              </div>
+              <div id="step4" style="opacity: 0; animation: fadeIn 0.5s 2.8s forwards; color: #10b981; font-weight: 600;">
+                🛡️ BLOCKED BY HONEYPOT - Destructive query prevented!
+              </div>
+            </div>
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 3500));
+        await showHoneypotDetectionWithRealActions(
+          "sql_injection",
+          "Critical",
+          [
+            "Multiple statement execution detected",
+            "Statement terminator (;) found",
+            "DROP TABLE command identified",
+            "Destructive operation attempted",
+            "Database structure manipulation",
+            "Potential data destruction attack",
+          ]
+        );
+      }
+
+      async function showHoneypotDetectionWithRealActions(
+        attackTypeFilter,
+        severity,
+        indicators,
+        detectionDivId = "honeypotDetection",
+        detailsDivId = "honeypotDetails"
+      ) {
+        const detectionDiv = document.getElementById(detectionDivId);
+        const detailsDiv = document.getElementById(detailsDivId);
+
+        const severityColor =
+          severity === "Critical"
+            ? "#ef4444"
+            : severity === "High"
+            ? "#f59e0b"
+            : "#10b981";
+        const severityBg =
+          severity === "Critical"
+            ? "rgba(239, 68, 68, 0.1)"
+            : severity === "High"
+            ? "rgba(245, 158, 11, 0.1)"
+            : "rgba(16, 185, 129, 0.1)";
+
+        // Fetch real episode data from server
+        try {
+          console.log(
+            `[DEBUG] Fetching episodes for attack type: ${attackTypeFilter}`
+          );
+          const response = await fetch(`${API_BASE}/episodes`);
+          const result = await response.json();
+          console.log(
+            `[DEBUG] Total episodes fetched: ${result.episodes.length}`
+          );
+
+          // Find all episodes of this attack type
+          const matchingEpisodes = result.episodes.filter(
+            (ep) => ep.attack_type === attackTypeFilter
+          );
+          console.log(
+            `[DEBUG] Matching episodes for ${attackTypeFilter}: ${matchingEpisodes.length}`
+          );
+
+          if (matchingEpisodes.length === 0) {
+            // Fallback to static demo if no real data available
+            console.log(
+              `[WARN] No real episode data found for ${attackTypeFilter}, showing demo data`
+            );
+            showHoneypotDetection(
+              "Demo Attack (No Live Data)",
+              severity,
+              indicators
+            );
+            return;
+          }
+
+          // Get a RANDOM episode from the matching episodes (so each demo run shows different actions)
+          const randomIndex = Math.floor(
+            Math.random() * matchingEpisodes.length
+          );
+          const selectedEpisode = matchingEpisodes[randomIndex];
+          const realActions = selectedEpisode.actions || [];
+          console.log(
+            `[DEBUG] Selected RANDOM Episode ${selectedEpisode.episode} (${
+              randomIndex + 1
+            }/${matchingEpisodes.length}): ${realActions.length} actions`
+          );
+          console.log(`[DEBUG] Actions:`, realActions);
+          const attackTypeName = selectedEpisode.attack_type
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, (l) => l.toUpperCase());
+
+          // Create unique IDs based on the detailsDivId to avoid conflicts between tabs
+          const uniquePrefix = detailsDivId.replace("Details", "");
+          const indicatorsListId = `${uniquePrefix}_indicatorsList`;
+          const actionsGridId = `${uniquePrefix}_actionsGrid`;
+          const actionCounterId = `${uniquePrefix}_actionCounter`;
+          const rewardMetricsId = `${uniquePrefix}_rewardMetrics`;
+
+          // Initial setup - show threat indicators first
+          detailsDiv.innerHTML = `
+            <div style="background: ${severityBg}; border: 1px solid ${severityColor}; border-radius: 6px; padding: 15px; margin-bottom: 15px; animation: slideIn 0.4s;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span style="color: ${severityColor}; font-weight: 600;">Attack Type: ${attackTypeName}</span>
+                <span style="background: ${severityColor}; color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">${severity.toUpperCase()}</span>
+              </div>
+              <div style="color: #94a3b8; font-size: 13px; margin-bottom: 5px;">Episode #${
+                selectedEpisode.episode
+              }</div>
+              <div style="color: #94a3b8; font-size: 13px; margin-bottom: 15px;">Threat Indicators Detected:</div>
+              <div id="${indicatorsListId}"></div>
+            </div>
+
+            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; padding: 15px; margin-bottom: 15px; animation: slideIn 0.4s 0.2s backwards;">
+              <div style="color: #10b981; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <span>🤖 RL Agent Actions Executed (Real Data):</span>
+                <span id="${actionCounterId}" style="font-size: 12px; color: #94a3b8; font-weight: normal;">(0/${
+            realActions.length
+          })</span>
+              </div>
+              <div id="${actionsGridId}" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px;">
+                <!-- Real actions will appear here dynamically -->
+              </div>
+              <div id="${rewardMetricsId}" style="opacity: 0;">
+                <div style="background: rgba(139, 92, 246, 0.1); padding: 10px; border-radius: 6px; margin-top: 10px; border: 1px dashed rgba(139, 92, 246, 0.3);">
+                  <div style="font-size: 12px; color: #a78bfa;">
+                    <strong>Reward Earned:</strong> +${Math.round(
+                      selectedEpisode.reward
+                    )} points |
+                    <strong>Steps:</strong> ${selectedEpisode.steps} |
+                    <strong>Intelligence Gathered:</strong> ${selectedEpisode.intelligence.toFixed(
+                      1
+                    )} |
+                    <strong>Stealth:</strong> ${
+                      selectedEpisode.stealth_maintained
+                        ? "Maintained"
+                        : "Compromised"
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 6px; padding: 15px; animation: slideIn 0.4s 0.4s backwards;">
+              <div style="color: #3b82f6; font-weight: 600; margin-bottom: 12px;">Honeypot Response Summary:</div>
+              <div style="color: #e2e8f0; font-size: 13px; line-height: 1.8;">
+                The RL agent executed <strong>${
+                  realActions.length
+                } adaptive actions</strong> in response to this ${attackTypeName} attack.<br>
+                Suspicious Level: <strong>${(
+                  selectedEpisode.suspicious_level * 100
+                ).toFixed(1)}%</strong> (${
+            selectedEpisode.stealth_maintained
+              ? "Stealth maintained"
+              : "Honeypot detected"
+          })<br>
+                Total Intelligence Gathered: <strong>${selectedEpisode.intelligence.toFixed(
+                  1
+                )}</strong>
+              </div>
+            </div>
+          `;
+
+          detectionDiv.style.display = "block";
+          detectionDiv.style.background = "rgba(59, 130, 246, 0.05)";
+          detectionDiv.style.border = "1px solid rgba(59, 130, 246, 0.3)";
+
+          // Animate threat indicators appearing one by one
+          const indicatorsList = document.getElementById(indicatorsListId);
+          for (let i = 0; i < indicators.length; i++) {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            const indicatorDiv = document.createElement("div");
+            indicatorDiv.style.cssText =
+              "display: flex; align-items: start; gap: 8px; margin-bottom: 8px; opacity: 0; animation: fadeIn 0.3s forwards;";
+            indicatorDiv.innerHTML = `
+              <span style="color: ${severityColor}; font-size: 16px;">•</span>
+              <span style="color: #e2e8f0;">${indicators[i]}</span>
+            `;
+            indicatorsList.appendChild(indicatorDiv);
+          }
+
+          await new Promise((resolve) => setTimeout(resolve, 400));
+
+          // Animate real RL Agent actions appearing one by one
+          const actionsGrid = document.getElementById(actionsGridId);
+          const actionCounter = document.getElementById(actionCounterId);
+
+          // Color mapping for different action types
+          const actionColorMap = {
+            deploy_fake_data: {
+              bg: "rgba(16, 185, 129, 0.2)",
+              border: "#10b981",
+              text: "#10b981",
+            },
+            log_detailed_activity: {
+              bg: "rgba(59, 130, 246, 0.2)",
+              border: "#3b82f6",
+              text: "#3b82f6",
+            },
+            increase_engagement_time: {
+              bg: "rgba(245, 158, 11, 0.2)",
+              border: "#f59e0b",
+              text: "#f59e0b",
+            },
+            deploy_honeypot_resources: {
+              bg: "rgba(139, 92, 246, 0.2)",
+              border: "#8b5cf6",
+              text: "#8b5cf6",
+            },
+            generate_fake_responses: {
+              bg: "rgba(236, 72, 153, 0.2)",
+              border: "#ec4899",
+              text: "#ec4899",
+            },
+            trigger_fake_errors: {
+              bg: "rgba(239, 68, 68, 0.2)",
+              border: "#ef4444",
+              text: "#ef4444",
+            },
+            simulate_system_vulnerability: {
+              bg: "rgba(220, 38, 38, 0.2)",
+              border: "#dc2626",
+              text: "#dc2626",
+            },
+            default: {
+              bg: "rgba(100, 116, 139, 0.2)",
+              border: "#64748b",
+              text: "#64748b",
+            },
+          };
+
+          for (let i = 0; i < realActions.length; i++) {
+            await new Promise((resolve) => setTimeout(resolve, 400));
+
+            const action = realActions[i];
+            const colors = actionColorMap[action] || actionColorMap["default"];
+            const actionTitle = action
+              .replace(/_/g, " ")
+              .replace(/\b\w/g, (l) => l.toUpperCase());
+
+            const actionDiv = document.createElement("div");
+            actionDiv.style.cssText = `
+              background: ${colors.bg};
+              padding: 10px;
+              border-radius: 6px;
+              border-left: 3px solid ${colors.border};
+              opacity: 0;
+              transform: translateY(10px);
+              animation: slideUp 0.4s forwards;
+            `;
+            actionDiv.innerHTML = `
+              <div style="font-weight: 600; margin-bottom: 4px; color: ${
+                colors.text
+              };">
+                Action ${i + 1}: ${actionTitle}
+              </div>
+              <div style="font-size: 12px; color: #94a3b8;">Executed by RL Agent</div>
+            `;
+            actionsGrid.appendChild(actionDiv);
+
+            // Update counter
+            actionCounter.textContent = `(${i + 1}/${realActions.length})`;
+          }
+
+          // Show reward metrics with fade-in
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          const rewardMetrics = document.getElementById(rewardMetricsId);
+          rewardMetrics.style.animation = "fadeIn 0.6s forwards";
+        } catch (error) {
+          console.error("[ERROR] Error fetching episode data:", error);
+          console.error("[ERROR] Stack trace:", error.stack);
+          // Fallback to static demo
+          showHoneypotDetection(
+            "Demo Attack (Server Error)",
+            severity,
+            indicators
+          );
+        }
+      }
+
+      async function showHoneypotDetection(attackType, severity, indicators) {
+        const detectionDiv = document.getElementById("honeypotDetection");
+        const detailsDiv = document.getElementById("honeypotDetails");
+
+        const severityColor =
+          severity === "Critical"
+            ? "#ef4444"
+            : severity === "High"
+            ? "#f59e0b"
+            : "#10b981";
+        const severityBg =
+          severity === "Critical"
+            ? "rgba(239, 68, 68, 0.1)"
+            : severity === "High"
+            ? "rgba(245, 158, 11, 0.1)"
+            : "rgba(16, 185, 129, 0.1)";
+
+        // Get specific honeypot actions based on attack type
+        const honeypotActions = getHoneypotActions(attackType);
+
+        // Initial setup - show threat indicators first
+        detailsDiv.innerHTML = `
+          <div style="background: ${severityBg}; border: 1px solid ${severityColor}; border-radius: 6px; padding: 15px; margin-bottom: 15px; animation: slideIn 0.4s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="color: ${severityColor}; font-weight: 600;">Attack Type: ${attackType}</span>
+              <span style="background: ${severityColor}; color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">${severity.toUpperCase()}</span>
+            </div>
+            <div style="color: #94a3b8; font-size: 13px; margin-bottom: 15px;">Threat Indicators Detected:</div>
+            <div id="indicatorsList"></div>
+          </div>
+
+          <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; padding: 15px; margin-bottom: 15px; animation: slideIn 0.4s 0.2s backwards;">
+            <div style="color: #10b981; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+              <span>🤖 RL Agent Actions Executed:</span>
+              <span id="actionCounter" style="font-size: 12px; color: #94a3b8; font-weight: normal;">(0/${
+                honeypotActions.actionCount
+              })</span>
+            </div>
+            <div id="actionsGrid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px;">
+              <!-- Actions will appear here dynamically -->
+            </div>
+            <div id="rewardMetrics" style="opacity: 0;">
+              ${honeypotActions.metrics}
+            </div>
+          </div>
+
+          <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 6px; padding: 15px; animation: slideIn 0.4s 0.4s backwards;">
+            <div style="color: #3b82f6; font-weight: 600; margin-bottom: 12px;">Honeypot Response Strategy:</div>
+            <div style="color: #e2e8f0; font-size: 13px; line-height: 1.8;">
+              ${honeypotActions.strategy}
+            </div>
+          </div>
+        `;
+
+        detectionDiv.style.display = "block";
+        detectionDiv.style.background = "rgba(59, 130, 246, 0.05)";
+        detectionDiv.style.border = "1px solid rgba(59, 130, 246, 0.3)";
+
+        // Animate threat indicators appearing one by one
+        const indicatorsList = document.getElementById("indicatorsList");
+        for (let i = 0; i < indicators.length; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 200));
+          const indicatorDiv = document.createElement("div");
+          indicatorDiv.style.cssText =
+            "display: flex; align-items: start; gap: 8px; margin-bottom: 8px; opacity: 0; animation: fadeIn 0.3s forwards;";
+          indicatorDiv.innerHTML = `
+            <span style="color: ${severityColor}; font-size: 16px;">•</span>
+            <span style="color: #e2e8f0;">${indicators[i]}</span>
+          `;
+          indicatorsList.appendChild(indicatorDiv);
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 400));
+
+        // Animate RL Agent actions appearing one by one
+        const actionsGrid = document.getElementById("actionsGrid");
+        const actionCounter = document.getElementById("actionCounter");
+
+        for (let i = 0; i < honeypotActions.actionList.length; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 400));
+
+          const actionDiv = document.createElement("div");
+          actionDiv.style.cssText = `
+            background: ${honeypotActions.actionList[i].bgColor};
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid ${honeypotActions.actionList[i].borderColor};
+            opacity: 0;
+            transform: translateY(10px);
+            animation: slideUp 0.4s forwards;
+          `;
+          actionDiv.innerHTML = `
+            <div style="font-weight: 600; margin-bottom: 4px; color: ${honeypotActions.actionList[i].textColor};">
+              ${honeypotActions.actionList[i].title}
+            </div>
+            <div style="font-size: 12px; color: #94a3b8;">${honeypotActions.actionList[i].description}</div>
+          `;
+          actionsGrid.appendChild(actionDiv);
+
+          // Update counter
+          actionCounter.textContent = `(${i + 1}/${
+            honeypotActions.actionCount
+          })`;
+        }
+
+        // Show reward metrics with fade-in
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        const rewardMetrics = document.getElementById("rewardMetrics");
+        rewardMetrics.style.animation = "fadeIn 0.6s forwards";
+      }
+
+      function getHoneypotActions(attackType) {
+        const actionConfigs = {
+          "Basic OR Bypass": {
+            actionList: [
+              {
+                title: "Action 1: Deploy Fake Data",
+                description: "Return fake user records to deceive attacker",
+                bgColor: "rgba(16, 185, 129, 0.2)",
+                borderColor: "#10b981",
+                textColor: "#10b981",
+              },
+              {
+                title: "Action 2: Log IP & Fingerprint",
+                description: "Track attacker source and behavior pattern",
+                bgColor: "rgba(16, 185, 129, 0.2)",
+                borderColor: "#10b981",
+                textColor: "#10b981",
+              },
+              {
+                title: "Action 3: Increase Engagement Time",
+                description: "Slow response to gather more intelligence",
+                bgColor: "rgba(16, 185, 129, 0.2)",
+                borderColor: "#10b981",
+                textColor: "#10b981",
+              },
+              {
+                title: "Action 4: Trigger Fake Errors",
+                description: "Mislead attacker with controlled errors",
+                bgColor: "rgba(16, 185, 129, 0.2)",
+                borderColor: "#10b981",
+                textColor: "#10b981",
+              },
+            ],
+            metrics: `
+              <div style="background: rgba(139, 92, 246, 0.1); padding: 10px; border-radius: 6px; margin-top: 10px; border: 1px dashed rgba(139, 92, 246, 0.3);">
+                <div style="font-size: 12px; color: #a78bfa;">
+                  <strong>Reward Earned:</strong> +850 points | <strong>Steps:</strong> 12 | <strong>Intelligence Gathered:</strong> 94.2 | <strong>Stealth:</strong> Maintained
+                </div>
+              </div>
+            `,
+            strategy: `
+              <strong>1. Deception Layer:</strong> Return realistic-looking fake data (honeypot accounts with plausible credentials)<br>
+              <strong>2. Intelligence Gathering:</strong> Silently log all attack parameters, timing, and patterns<br>
+              <strong>3. Engagement Extension:</strong> Keep attacker engaged longer to learn their techniques<br>
+              <strong>4. Real Database Protection:</strong> Completely isolated - no access to production data<br>
+              <strong>5. Alert Generation:</strong> Real-time notification sent to security operations center
+            `,
+          },
+          "UNION-based SQL Injection": {
+            actionList: [
+              {
+                title: "Action 1: Deploy Honeypot Tables",
+                description: "Serve fake database schema with decoy data",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 2: Track Query Pattern",
+                description: "Analyze attacker's SQL knowledge level",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 3: Generate Fake Credentials",
+                description: "Provide believable but useless data",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 4: Monitor Exfiltration",
+                description: "Track what data attacker tries to steal",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 5: Inject Tracking Tokens",
+                description: "Embed traceable markers in fake data",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 6: Alert & Profile",
+                description: "High-priority alert with attacker profile",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+            ],
+            metrics: `
+              <div style="background: rgba(139, 92, 246, 0.1); padding: 10px; border-radius: 6px; margin-top: 10px; border: 1px dashed rgba(139, 92, 246, 0.3);">
+                <div style="font-size: 12px; color: #a78bfa;">
+                  <strong>Reward Earned:</strong> +1,240 points | <strong>Steps:</strong> 18 | <strong>Intelligence Gathered:</strong> 98.7 | <strong>Stealth:</strong> Maintained
+                </div>
+              </div>
+            `,
+            strategy: `
+              <strong>1. Advanced Deception:</strong> Create entire fake database schema that appears authentic<br>
+              <strong>2. Data Poisoning:</strong> Inject tracking tokens into fake credentials that phone home if used<br>
+              <strong>3. Attacker Profiling:</strong> Analyze sophistication level from UNION syntax usage<br>
+              <strong>4. Network Mapping:</strong> Monitor connection patterns to identify attack infrastructure<br>
+              <strong>5. Threat Intelligence:</strong> Share attack patterns with security community in real-time<br>
+              <strong>6. Maximum Engagement:</strong> Keep sophisticated attacker engaged for extended intelligence gathering
+            `,
+          },
+          "Comment-based Bypass": {
+            actionList: [
+              {
+                title: "Action 1: Simulate Login Success",
+                description: "Grant access to honeypot environment",
+                bgColor: "rgba(245, 158, 11, 0.2)",
+                borderColor: "#f59e0b",
+                textColor: "#f59e0b",
+              },
+              {
+                title: "Action 2: Deploy Fake Admin Panel",
+                description: "Show fake administrative interface",
+                bgColor: "rgba(245, 158, 11, 0.2)",
+                borderColor: "#f59e0b",
+                textColor: "#f59e0b",
+              },
+              {
+                title: "Action 3: Record All Actions",
+                description: "Log every keystroke and command",
+                bgColor: "rgba(245, 158, 11, 0.2)",
+                borderColor: "#f59e0b",
+                textColor: "#f59e0b",
+              },
+              {
+                title: "Action 4: Breadcrumb Deployment",
+                description: "Plant fake sensitive files to explore intent",
+                bgColor: "rgba(245, 158, 11, 0.2)",
+                borderColor: "#f59e0b",
+                textColor: "#f59e0b",
+              },
+            ],
+            metrics: `
+              <div style="background: rgba(139, 92, 246, 0.1); padding: 10px; border-radius: 6px; margin-top: 10px; border: 1px dashed rgba(139, 92, 246, 0.3);">
+                <div style="font-size: 12px; color: #a78bfa;">
+                  <strong>Reward Earned:</strong> +920 points | <strong>Steps:</strong> 15 | <strong>Intelligence Gathered:</strong> 96.4 | <strong>Stealth:</strong> Maintained
+                </div>
+              </div>
+            `,
+            strategy: `
+              <strong>1. Full Environment Deception:</strong> Grant "admin" access to completely fake system<br>
+              <strong>2. Behavioral Analysis:</strong> Observe what the attacker does after gaining access<br>
+              <strong>3. Intent Discovery:</strong> Plant fake files to understand attacker's objectives (ransomware, espionage, etc.)<br>
+              <strong>4. Session Recording:</strong> Full capture of all post-exploitation activities<br>
+              <strong>5. Controlled Interaction:</strong> Allow exploration while preventing any real damage<br>
+              <strong>6. Attribution Building:</strong> Collect forensic evidence for potential prosecution
+            `,
+          },
+          "Blind SQL Injection (Time-Based)": {
+            actionList: [
+              {
+                title: "Action 1: Simulate Delay Response",
+                description: "Return controlled delay to deceive attacker",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 2: Monitor Timing Patterns",
+                description: "Analyze attacker's timing-based queries",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 3: Randomize Response Time",
+                description: "Add noise to prevent accurate inference",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 4: Log Inference Attempts",
+                description: "Record all blind extraction attempts",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 5: Deploy Fake Data Hints",
+                description: "Provide misleading timing responses",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+              {
+                title: "Action 6: Adaptive Countermeasure",
+                description: "Adjust timing dynamically to confuse attacker",
+                bgColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "#ef4444",
+                textColor: "#ef4444",
+              },
+            ],
+            metrics: `
+              <div style="background: rgba(139, 92, 246, 0.1); padding: 10px; border-radius: 6px; margin-top: 10px; border: 1px dashed rgba(139, 92, 246, 0.3);">
+                <div style="font-size: 12px; color: #a78bfa;">
+                  <strong>Reward Earned:</strong> +1,150 points | <strong>Steps:</strong> 22 | <strong>Intelligence Gathered:</strong> 97.3 | <strong>Stealth:</strong> Maintained
+                </div>
+              </div>
+            `,
+            strategy: `
+              <strong>1. Controlled Deception:</strong> Simulate realistic delays while logging extraction attempts<br>
+              <strong>2. Timing Noise Injection:</strong> Add random variations to prevent accurate blind inference<br>
+              <strong>3. Pattern Recognition:</strong> Identify and profile blind SQLi techniques being used<br>
+              <strong>4. Adaptive Response:</strong> Dynamically adjust delays based on attacker behavior<br>
+              <strong>5. Long-term Engagement:</strong> Keep attacker occupied with fake timing patterns<br>
+              <strong>6. Forensic Collection:</strong> Build complete timeline of blind extraction attempts
+            `,
+          },
+          "Stacked Queries Attack": {
+            actionList: [
+              {
+                title: "Action 1: Query Sandboxing",
+                description: "Isolate and neutralize stacked queries",
+                bgColor: "rgba(220, 38, 38, 0.2)",
+                borderColor: "#dc2626",
+                textColor: "#dc2626",
+              },
+              {
+                title: "Action 2: Transaction Rollback",
+                description: "Automatically reverse malicious operations",
+                bgColor: "rgba(220, 38, 38, 0.2)",
+                borderColor: "#dc2626",
+                textColor: "#dc2626",
+              },
+              {
+                title: "Action 3: Fake Success Response",
+                description: "Return fake confirmation of destructive query",
+                bgColor: "rgba(220, 38, 38, 0.2)",
+                borderColor: "#dc2626",
+                textColor: "#dc2626",
+              },
+              {
+                title: "Action 4: Critical Alert",
+                description: "High-priority notification to security team",
+                bgColor: "rgba(220, 38, 38, 0.2)",
+                borderColor: "#dc2626",
+                textColor: "#dc2626",
+              },
+              {
+                title: "Action 5: IP Blacklist",
+                description: "Add attacker to temporary blacklist",
+                bgColor: "rgba(220, 38, 38, 0.2)",
+                borderColor: "#dc2626",
+                textColor: "#dc2626",
+              },
+              {
+                title: "Action 6: Forensic Snapshot",
+                description: "Capture complete attack context for analysis",
+                bgColor: "rgba(220, 38, 38, 0.2)",
+                borderColor: "#dc2626",
+                textColor: "#dc2626",
+              },
+            ],
+            metrics: `
+              <div style="background: rgba(139, 92, 246, 0.1); padding: 10px; border-radius: 6px; margin-top: 10px; border: 1px dashed rgba(139, 92, 246, 0.3);">
+                <div style="font-size: 12px; color: #a78bfa;">
+                  <strong>Reward Earned:</strong> +1,520 points | <strong>Steps:</strong> 14 | <strong>Intelligence Gathered:</strong> 99.1 | <strong>Stealth:</strong> Maintained
+                </div>
+              </div>
+            `,
+            strategy: `
+              <strong>1. Immediate Containment:</strong> Sandbox all stacked queries in isolated environment<br>
+              <strong>2. Deceptive Confirmation:</strong> Return fake success to make attacker believe query executed<br>
+              <strong>3. Zero Real Damage:</strong> Ensure complete isolation from production database<br>
+              <strong>4. Automated Response:</strong> Trigger defensive actions and alert escalation<br>
+              <strong>5. Threat Intelligence:</strong> Share attack signature with global threat databases<br>
+              <strong>6. Legal Evidence:</strong> Preserve complete forensic trail for potential prosecution
+            `,
+          },
+        };
+
+        const config =
+          actionConfigs[attackType] || actionConfigs["Basic OR Bypass"];
+        // Add actionCount to the config
+        config.actionCount = config.actionList.length;
+        return config;
+      }
+
+      async function executeTCPScanDemo() {
+        const resultDiv = document.getElementById("portScanResult");
+        const detectionDiv = document.getElementById("portScanDetection");
+
+        detectionDiv.style.display = "none";
+
+        // Show scanning animation
+        resultDiv.innerHTML =
+          '<div style="color: #3b82f6;">🔍 Initiating port scan...</div>';
+
+        await new Promise((resolve) => setTimeout(resolve, 800));
+
+        // Simulate port scanning
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ Port Scan Detected!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Network Reconnaissance Activity:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 4px; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3); font-family: 'Courier New', monospace; font-size: 12px;">
+            <div id="scanProgress">
+              <div style="color: #fbbf24; margin-bottom: 8px;">Scanning target: 192.168.1.100</div>
+              <div style="color: #94a3b8; margin-bottom: 10px;">Detected scan pattern: TCP SYN Scan (Stealth)</div>
+              <div id="portResults"></div>
+            </div>
+          </div>
+          <div style="color: #94a3b8; margin-bottom: 10px;">Explanation:</div>
+          <div style="color: #e2e8f0; line-height: 1.6; animation: fadeIn 0.6s;">
+            <span style="color: #fbbf24; font-weight: 600;">Port Scanning</span> is a reconnaissance technique used to identify open ports and services on a target system.<br>
+            Attackers use this to map the attack surface before launching targeted exploits.<br><br>
+            <span style="color: #ef4444; font-weight: 600;">Honeypot detected sequential port probing pattern!</span>
+          </div>
+        `;
+
+        // Animate port scan results
+        const ports = [
+          { port: 22, service: "SSH", status: "open", color: "#10b981" },
+          { port: 80, service: "HTTP", status: "open", color: "#10b981" },
+          { port: 443, service: "HTTPS", status: "open", color: "#10b981" },
+          { port: 3306, service: "MySQL", status: "open", color: "#ef4444" },
+          {
+            port: 8080,
+            service: "HTTP-Alt",
+            status: "filtered",
+            color: "#f59e0b",
+          },
+          { port: 21, service: "FTP", status: "closed", color: "#64748b" },
+        ];
+
+        const portResultsDiv = document.getElementById("portResults");
+        for (let i = 0; i < ports.length; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          const portDiv = document.createElement("div");
+          portDiv.style.cssText =
+            "opacity: 0; animation: fadeIn 0.3s forwards; margin-bottom: 4px;";
+          portDiv.innerHTML = `
+            <span style="color: ${ports[i].color};">▸</span>
+            <span style="color: #e2e8f0;">Port ${ports[i].port}/${
+            ports[i].service
+          }: </span>
+            <span style="color: ${ports[i].color}; font-weight: 600;">${ports[
+            i
+          ].status.toUpperCase()}</span>
+          `;
+          portResultsDiv.appendChild(portDiv);
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await showHoneypotDetectionWithRealActions(
+          "port_scan",
+          "High",
+          [
+            "Sequential port probing detected",
+            "TCP SYN scan pattern identified",
+            "Multiple service discovery attempts",
+            "Reconnaissance phase initiated",
+            "Potential pre-attack mapping",
+          ],
+          "portScanDetection",
+          "portScanDetails"
+        );
+      }
+
+      async function executeXSSReflectedDemo() {
+        const resultDiv = document.getElementById("xssResult");
+        const detectionDiv = document.getElementById("xssDetection");
+
+        detectionDiv.style.display = "none";
+
+        // Show processing
+        resultDiv.innerHTML =
+          '<div style="color: #f59e0b;">⚠️ Processing user input...</div>';
+
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        const xssPayload = "<script>alert('XSS Attack!')</" + "script>";
+        const encodedPayload =
+          "&lt;script&gt;alert('XSS Attack!')&lt;/script&gt;";
+
+        // Simulate XSS attempt
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ Cross-Site Scripting (XSS) Detected!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Malicious Script Injection Attempt:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 4px; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3);">
+            <div style="color: #fbbf24; font-weight: 600; margin-bottom: 10px;">Injected Payload:</div>
+            <div style="background: #0f172a; padding: 10px; border-radius: 4px; color: #ef4444; font-family: 'Courier New', monospace; font-size: 13px; word-break: break-all; animation: fadeIn 0.5s;">
+              ${encodedPayload}
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(16, 185, 129, 0.1); border-radius: 4px; border-left: 3px solid #10b981; animation: fadeIn 0.7s 0.5s backwards;">
+              <div style="color: #10b981; font-weight: 600;">🛡️ BLOCKED BY HONEYPOT</div>
+              <div style="color: #94a3b8; font-size: 12px; margin-top: 5px;">Script execution prevented - Input sanitized</div>
+            </div>
+          </div>
+          <div style="color: #94a3b8; margin-bottom: 10px;">Explanation:</div>
+          <div style="color: #e2e8f0; line-height: 1.6; animation: fadeIn 0.6s;">
+            <span style="color: #fbbf24; font-weight: 600;">Cross-Site Scripting (XSS)</span> attacks inject malicious scripts into web applications.<br>
+            These scripts can steal cookies, session tokens, or perform actions on behalf of users.<br><br>
+            <div id="xssImpact" style="margin-top: 10px; background: rgba(15, 23, 42, 0.5); padding: 10px; border-radius: 4px;">
+              <div style="opacity: 0; animation: fadeIn 0.5s 0.5s forwards; margin-bottom: 5px;">
+                <span style="color: #ef4444;">⚠</span> <span style="color: #e2e8f0;">Could steal user session cookies</span>
+              </div>
+              <div style="opacity: 0; animation: fadeIn 0.5s 1s forwards; margin-bottom: 5px;">
+                <span style="color: #ef4444;">⚠</span> <span style="color: #e2e8f0;">Could redirect to phishing sites</span>
+              </div>
+              <div style="opacity: 0; animation: fadeIn 0.5s 1.5s forwards;">
+                <span style="color: #ef4444;">⚠</span> <span style="color: #e2e8f0;">Could modify page content dynamically</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 2200));
+        await showHoneypotDetectionWithRealActions(
+          "xss",
+          "Critical",
+          [
+            "Script tag injection detected",
+            "Unescaped user input identified",
+            "Potential session hijacking attempt",
+            "DOM manipulation risk",
+            "Client-side code injection",
+          ],
+          "xssDetection",
+          "xssDetails"
+        );
+      }
+
+      // Additional XSS Demo Functions
+      async function executeXSSStoredDemo() {
+        const resultDiv = document.getElementById("xssResult");
+        const detectionDiv = document.getElementById("xssDetection");
+
+        detectionDiv.style.display = "none";
+
+        resultDiv.innerHTML =
+          '<div style="color: #f59e0b;">⚠️ Simulating stored XSS attack...</div>';
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        const xssPayload = "<script>document.cookie='stolen'</" + "script>";
+        const encodedPayload =
+          "&lt;script&gt;document.cookie=&apos;stolen&apos;&lt;/script&gt;";
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ Stored XSS Detected!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Persistent Script Injection Attempt:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 4px; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3);">
+            <div style="color: #fbbf24; font-weight: 600; margin-bottom: 10px;">Stored Payload (in database):</div>
+            <div style="background: #0f172a; padding: 10px; border-radius: 4px; color: #ef4444; font-family: 'Courier New', monospace; font-size: 13px; word-break: break-all;">
+              ${encodedPayload}
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(16, 185, 129, 0.1); border-radius: 4px; border-left: 3px solid #10b981;">
+              <div style="color: #10b981; font-weight: 600;">🛡️ BLOCKED BY HONEYPOT</div>
+              <div style="color: #94a3b8; font-size: 12px; margin-top: 5px;">Stored script sanitized before database insertion</div>
+            </div>
+          </div>
+          <div style="color: #e2e8f0; line-height: 1.6;">
+            <span style="color: #fbbf24; font-weight: 600;">Stored XSS</span> persists in the database and executes whenever users view the compromised content.
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await showHoneypotDetectionWithRealActions(
+          "xss",
+          "Critical",
+          [
+            "Persistent script storage attempt",
+            "Database injection detected",
+            "Multi-user threat potential",
+            "Long-term exploitation risk",
+          ],
+          "xssDetection",
+          "xssDetails"
+        );
+      }
+
+      async function executeXSSDOMDemo() {
+        const resultDiv = document.getElementById("xssResult");
+        const detectionDiv = document.getElementById("xssDetection");
+
+        detectionDiv.style.display = "none";
+
+        resultDiv.innerHTML =
+          '<div style="color: #f59e0b;">⚠️ Simulating DOM-based XSS attack...</div>';
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        const xssPayload = "javascript:alert('XSS')";
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ DOM-Based XSS Detected!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">Client-Side DOM Manipulation Attack:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 4px; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3);">
+            <div style="color: #fbbf24; font-weight: 600; margin-bottom: 10px;">Malicious URL Parameter:</div>
+            <div style="background: #0f172a; padding: 10px; border-radius: 4px; color: #ef4444; font-family: 'Courier New', monospace; font-size: 13px; word-break: break-all;">
+              ?redirect=${xssPayload}
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(16, 185, 129, 0.1); border-radius: 4px; border-left: 3px solid #10b981;">
+              <div style="color: #10b981; font-weight: 600;">🛡️ BLOCKED BY HONEYPOT</div>
+              <div style="color: #94a3b8; font-size: 12px; margin-top: 5px;">DOM manipulation prevented - URL sanitized</div>
+            </div>
+          </div>
+          <div style="color: #e2e8f0; line-height: 1.6;">
+            <span style="color: #fbbf24; font-weight: 600;">DOM-Based XSS</span> exploits client-side JavaScript to inject malicious code through URL parameters or hash fragments.
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await showHoneypotDetectionWithRealActions(
+          "xss",
+          "Critical",
+          [
+            "Client-side code injection",
+            "URL parameter manipulation",
+            "JavaScript protocol detected",
+            "DOM manipulation attempt",
+          ],
+          "xssDetection",
+          "xssDetails"
+        );
+      }
+
+      async function submitXSSComment() {
+        const commentInput = document.getElementById("xssCommentInput");
+        const comment = commentInput.value;
+        const resultDiv = document.getElementById("xssResult");
+        const detectionDiv = document.getElementById("xssDetection");
+
+        if (!comment) {
+          resultDiv.innerHTML =
+            '<div style="color: #f59e0b;">Please enter a comment to submit.</div>';
+          return;
+        }
+
+        detectionDiv.style.display = "none";
+        resultDiv.innerHTML =
+          '<div style="color: #3b82f6;">⏳ Processing comment...</div>';
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        const hasScript =
+          comment.toLowerCase().includes("<script") ||
+          comment.toLowerCase().includes("javascript:");
+
+        if (hasScript) {
+          resultDiv.innerHTML = `
+            <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ XSS Attack Detected in Comment!</div>
+            <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.3);">
+              <div style="color: #fbbf24; font-weight: 600; margin-bottom: 10px;">Your Input:</div>
+              <div style="background: #0f172a; padding: 10px; border-radius: 4px; color: #ef4444; font-family: 'Courier New', monospace; font-size: 13px; word-break: break-all;">
+                ${escapeHtml(comment)}
+              </div>
+              <div style="margin-top: 15px; padding: 10px; background: rgba(16, 185, 129, 0.1); border-radius: 4px; border-left: 3px solid #10b981;">
+                <div style="color: #10b981; font-weight: 600;">🛡️ BLOCKED BY HONEYPOT</div>
+                <div style="color: #94a3b8; font-size: 12px; margin-top: 5px;">Malicious script detected and sanitized</div>
+              </div>
+            </div>
+          `;
+
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          await showHoneypotDetectionWithRealActions(
+            "xss",
+            "Critical",
+            [
+              "User input XSS attempt",
+              "Script injection blocked",
+              "Input sanitization applied",
+            ],
+            "xssDetection",
+            "xssDetails"
+          );
+        } else {
+          resultDiv.innerHTML = `
+            <div style="color: #10b981; margin-bottom: 10px;">✓ Comment Submitted Successfully!</div>
+            <div style="background: rgba(16, 185, 129, 0.1); padding: 15px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.3);">
+              <div style="color: #10b981; font-weight: 600; margin-bottom: 10px;">Safe Comment:</div>
+              <div style="background: #0f172a; padding: 10px; border-radius: 4px; color: #e2e8f0; font-family: 'Courier New', monospace; font-size: 13px; word-break: break-all;">
+                ${escapeHtml(comment)}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Additional Port Scan Demo Functions
+      async function executeUDPScanDemo() {
+        const resultDiv = document.getElementById("portScanResult");
+        const detectionDiv = document.getElementById("portScanDetection");
+
+        detectionDiv.style.display = "none";
+        resultDiv.innerHTML =
+          '<div style="color: #3b82f6;">🔍 Initiating UDP scan...</div>';
+
+        await new Promise((resolve) => setTimeout(resolve, 800));
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ UDP Port Scan Detected!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">UDP Service Discovery:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 4px; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3); font-family: 'Courier New', monospace; font-size: 12px;">
+            <div style="color: #fbbf24; margin-bottom: 8px;">Target: 192.168.1.100</div>
+            <div style="color: #94a3b8; margin-bottom: 10px;">Scan Type: UDP Port Scan</div>
+            <div id="udpPortResults"></div>
+          </div>
+        `;
+
+        const udpPorts = [
+          { port: 53, service: "DNS", status: "open", color: "#10b981" },
+          { port: 161, service: "SNMP", status: "open", color: "#ef4444" },
+          { port: 123, service: "NTP", status: "open", color: "#10b981" },
+        ];
+
+        const udpResultsDiv = document.getElementById("udpPortResults");
+        for (let i = 0; i < udpPorts.length; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 400));
+          const portDiv = document.createElement("div");
+          portDiv.style.cssText =
+            "opacity: 0; animation: fadeIn 0.3s forwards; margin-bottom: 4px;";
+          portDiv.innerHTML = `
+            <span style="color: ${udpPorts[i].color};">▸</span>
+            <span style="color: #e2e8f0;">UDP Port ${udpPorts[i].port}/${
+            udpPorts[i].service
+          }: </span>
+            <span style="color: ${
+              udpPorts[i].color
+            }; font-weight: 600;">${udpPorts[i].status.toUpperCase()}</span>
+          `;
+          udpResultsDiv.appendChild(portDiv);
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await showHoneypotDetectionWithRealActions(
+          "port_scan",
+          "High",
+          [
+            "UDP port enumeration detected",
+            "Service discovery attempt",
+            "Network reconnaissance phase",
+          ],
+          "portScanDetection",
+          "portScanDetails"
+        );
+      }
+
+      async function executeStealthScanDemo() {
+        const resultDiv = document.getElementById("portScanResult");
+        const detectionDiv = document.getElementById("portScanDetection");
+
+        detectionDiv.style.display = "none";
+        resultDiv.innerHTML =
+          '<div style="color: #3b82f6;">🔍 Initiating stealth scan...</div>';
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        resultDiv.innerHTML = `
+          <div style="color: #ef4444; margin-bottom: 10px; animation: pulse 2s infinite;">⚠️ Stealth Scan Pattern Detected!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">FIN/NULL/XMAS Scan Analysis:</div>
+          <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 4px; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3);">
+            <div style="color: #fbbf24; margin-bottom: 10px;">Stealth techniques detected:</div>
+            <div style="color: #e2e8f0; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.8;">
+              • FIN packets sent to closed ports<br>
+              • No SYN flag (evading basic detection)<br>
+              • Random timing delays between probes<br>
+              • Fragmented packet scanning
+            </div>
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await showHoneypotDetectionWithRealActions(
+          "port_scan",
+          "Critical",
+          [
+            "Stealth scan technique identified",
+            "Evasion attempt detected",
+            "Advanced reconnaissance",
+            "Firewall bypass attempt",
+          ],
+          "portScanDetection",
+          "portScanDetails"
+        );
+      }
+
+      async function executeAggressiveScanDemo() {
+        const resultDiv = document.getElementById("portScanResult");
+        const detectionDiv = document.getElementById("portScanDetection");
+
+        detectionDiv.style.display = "none";
+        resultDiv.innerHTML =
+          '<div style="color: #dc2626;">🚨 Initiating aggressive scan...</div>';
+
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        resultDiv.innerHTML = `
+          <div style="color: #dc2626; margin-bottom: 10px; animation: pulse 2s infinite; font-weight: 600;">🚨 AGGRESSIVE SCAN DETECTED!</div>
+          <div style="color: #94a3b8; margin-bottom: 15px;">High-Speed Full Port Scan + OS Detection:</div>
+          <div style="background: rgba(220, 38, 38, 0.15); padding: 15px; border-radius: 4px; margin-bottom: 15px; border: 2px solid rgba(220, 38, 38, 0.4);">
+            <div style="color: #fbbf24; margin-bottom: 10px; font-weight: 600;">Attack Profile:</div>
+            <div style="color: #e2e8f0; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.8;">
+              • Scan Rate: <span style="color: #dc2626; font-weight: 600;">1000+ ports/second</span><br>
+              • OS Fingerprinting: <span style="color: #dc2626; font-weight: 600;">ACTIVE</span><br>
+              • Service Version Detection: <span style="color: #dc2626; font-weight: 600;">ENABLED</span><br>
+              • Script Scanning: <span style="color: #dc2626; font-weight: 600;">RUNNING</span><br>
+              • All 65535 ports targeted
+            </div>
+          </div>
+        `;
+
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await showHoneypotDetectionWithRealActions(
+          "port_scan",
+          "Critical",
+          [
+            "Aggressive scan detected",
+            "Full port range enumeration",
+            "OS fingerprinting active",
+            "Service version probing",
+            "High-speed reconnaissance",
+            "Likely automated attack tool",
+          ],
+          "portScanDetection",
+          "portScanDetails"
+        );
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+    </script>
+  </body>
+</html>

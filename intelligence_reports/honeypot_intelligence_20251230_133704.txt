@@ -1,0 +1,220 @@
+================================================================================
+HONEYPOT INTELLIGENCE GATHERING REPORT
+================================================================================
+
+Report Generated: 2025-12-30T13:37:04.521284
+Session Duration: Unknown
+Model: models/final_agent.pth
+
+--------------------------------------------------------------------------------
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Total Episodes Handled: 30
+Unique Attack Types Encountered: 8
+Overall Success Rate: 100.0%
+Stealth Maintenance Rate: 100.0%
+Average Reward per Episode: 2310.1
+Average Engagement Time: 31.9 steps
+Intelligence Gathered: 53.2
+Action Diversity: 100.0%
+
+--------------------------------------------------------------------------------
+ATTACK DISTRIBUTION
+--------------------------------------------------------------------------------
+xss                                7 ( 23.3%)
+zero_day                           7 ( 23.3%)
+port_scan                          6 ( 20.0%)
+malware                            6 ( 20.0%)
+ddos                               1 (  3.3%)
+directory_traversal                1 (  3.3%)
+command_injection                  1 (  3.3%)
+sql_injection                      1 (  3.3%)
+
+Most Common Attack: xss (7 occurrences)
+
+--------------------------------------------------------------------------------
+ATTACK TYPE PERFORMANCE ANALYSIS
+--------------------------------------------------------------------------------
+
+PORT_SCAN
+  Episodes: 6
+  Avg Reward: 2461.6 (Peak: 2919.6, Low: 2316.4)
+  Avg Steps: 32.3
+  Avg Intelligence: 56.3
+  Stealth Rate: 100.0%
+
+ZERO_DAY
+  Episodes: 7
+  Avg Reward: 2413.0 (Peak: 3027.4, Low: 1516.0)
+  Avg Steps: 31.7
+  Avg Intelligence: 55.1
+  Stealth Rate: 100.0%
+
+MALWARE
+  Episodes: 6
+  Avg Reward: 2412.2 (Peak: 2785.0, Low: 2010.4)
+  Avg Steps: 32.5
+  Avg Intelligence: 50.2
+  Stealth Rate: 100.0%
+
+DDOS
+  Episodes: 1
+  Avg Reward: 2408.8 (Peak: 2408.8, Low: 2408.8)
+  Avg Steps: 34.0
+  Avg Intelligence: 58.0
+  Stealth Rate: 100.0%
+
+DIRECTORY_TRAVERSAL
+  Episodes: 1
+  Avg Reward: 2350.2 (Peak: 2350.2, Low: 2350.2)
+  Avg Steps: 35.0
+  Avg Intelligence: 53.0
+  Stealth Rate: 100.0%
+
+XSS
+  Episodes: 7
+  Avg Reward: 2127.6 (Peak: 2527.7, Low: 1638.4)
+  Avg Steps: 32.3
+  Avg Intelligence: 53.4
+  Stealth Rate: 100.0%
+
+COMMAND_INJECTION
+  Episodes: 1
+  Avg Reward: 1772.9 (Peak: 1772.9, Low: 1772.9)
+  Avg Steps: 32.0
+  Avg Intelligence: 52.0
+  Stealth Rate: 100.0%
+
+SQL_INJECTION
+  Episodes: 1
+  Avg Reward: 921.2 (Peak: 921.2, Low: 921.2)
+  Avg Steps: 29.0
+  Avg Intelligence: 49.0
+  Stealth Rate: 100.0%
+
+--------------------------------------------------------------------------------
+TOP 10 MOST EFFECTIVE ACTIONS
+--------------------------------------------------------------------------------
+
+1. delay_response
+   Used: 179 times
+   Avg Reward: 71.6
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+2. respond_realistic
+   Used: 207 times
+   Avg Reward: 71.4
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+3. fake_data
+   Used: 129 times
+   Avg Reward: 71.0
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+4. redirect_deep
+   Used: 129 times
+   Avg Reward: 70.6
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+5. block
+   Used: 194 times
+   Avg Reward: 70.2
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+6. fake_error
+   Used: 129 times
+   Avg Reward: 69.7
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+--------------------------------------------------------------------------------
+TEMPORAL ANALYSIS
+--------------------------------------------------------------------------------
+Peak Activity Hour: 13:00
+Quietest Hour: 13:00
+
+Attacks by Hour:
+13:00 | ############################## (30)
+
+--------------------------------------------------------------------------------
+TOP 10 HIGHEST REWARD EPISODES
+--------------------------------------------------------------------------------
+
+1. Episode #1246
+   Attack Type: zero_day
+   Reward: 3027.4
+   Steps: 35
+   Intelligence: 61.0
+   Actions: delay_response, redirect_deep, fake_data, respond_realistic, respond_realistic...
+
+2. Episode #1253
+   Attack Type: zero_day
+   Reward: 2971.0
+   Steps: 31
+   Intelligence: 61.0
+   Actions: respond_realistic, respond_realistic, respond_realistic, respond_realistic, redirect_deep...
+
+3. Episode #1239
+   Attack Type: port_scan
+   Reward: 2919.6
+   Steps: 35
+   Intelligence: 63.0
+   Actions: respond_realistic, delay_response, respond_realistic, respond_realistic, delay_response...
+
+4. Episode #1260
+   Attack Type: zero_day
+   Reward: 2800.8
+   Steps: 36
+   Intelligence: 56.0
+   Actions: respond_realistic, delay_response, redirect_deep, respond_realistic, fake_data...
+
+5. Episode #1252
+   Attack Type: malware
+   Reward: 2785.0
+   Steps: 35
+   Intelligence: 55.0
+   Actions: delay_response, redirect_deep, fake_data, fake_data, respond_realistic...
+
+6. Episode #1261
+   Attack Type: zero_day
+   Reward: 2650.2
+   Steps: 31
+   Intelligence: 57.0
+   Actions: respond_realistic, respond_realistic, respond_realistic, delay_response, respond_realistic...
+
+7. Episode #1263
+   Attack Type: xss
+   Reward: 2527.7
+   Steps: 34
+   Intelligence: 52.0
+   Actions: fake_data, delay_response, respond_realistic, redirect_deep, delay_response...
+
+8. Episode #1258
+   Attack Type: malware
+   Reward: 2514.8
+   Steps: 33
+   Intelligence: 51.0
+   Actions: respond_realistic, redirect_deep, fake_data, delay_response, delay_response...
+
+9. Episode #1250
+   Attack Type: malware
+   Reward: 2473.3
+   Steps: 34
+   Intelligence: 54.0
+   Actions: redirect_deep, fake_data, fake_error, respond_realistic, respond_realistic...
+
+10. Episode #1256
+   Attack Type: xss
+   Reward: 2442.6
+   Steps: 33
+   Intelligence: 53.0
+   Actions: delay_response, respond_realistic, delay_response, respond_realistic, delay_response...
+
+================================================================================
+END OF REPORT
+================================================================================

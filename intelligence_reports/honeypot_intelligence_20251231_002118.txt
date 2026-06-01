@@ -1,0 +1,228 @@
+================================================================================
+HONEYPOT INTELLIGENCE GATHERING REPORT
+================================================================================
+
+Report Generated: 2025-12-31T00:21:18.587388
+Session Duration: 0h 5m 28s
+Model: models/final_agent.pth
+
+--------------------------------------------------------------------------------
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Total Episodes Handled: 50
+Unique Attack Types Encountered: 9
+Overall Success Rate: 100.0%
+Stealth Maintenance Rate: 100.0%
+Average Reward per Episode: 3170.7
+Average Engagement Time: 39.8 steps
+Intelligence Gathered: 66.1
+Action Diversity: 100.0%
+
+--------------------------------------------------------------------------------
+ATTACK DISTRIBUTION
+--------------------------------------------------------------------------------
+command_injection                 11 ( 22.0%)
+malware                           10 ( 20.0%)
+sql_injection                      6 ( 12.0%)
+directory_traversal                5 ( 10.0%)
+port_scan                          5 ( 10.0%)
+ddos                               5 ( 10.0%)
+zero_day                           5 ( 10.0%)
+xss                                2 (  4.0%)
+ssh_bruteforce                     1 (  2.0%)
+
+Most Common Attack: command_injection (11 occurrences)
+
+--------------------------------------------------------------------------------
+ATTACK TYPE PERFORMANCE ANALYSIS
+--------------------------------------------------------------------------------
+
+DIRECTORY_TRAVERSAL
+  Episodes: 5
+  Avg Reward: 3846.5 (Peak: 4903.5, Low: 2962.1)
+  Avg Steps: 48.6
+  Avg Intelligence: 72.2
+  Stealth Rate: 100.0%
+
+XSS
+  Episodes: 2
+  Avg Reward: 3835.4 (Peak: 4113.7, Low: 3557.0)
+  Avg Steps: 45.0
+  Avg Intelligence: 74.0
+  Stealth Rate: 100.0%
+
+PORT_SCAN
+  Episodes: 5
+  Avg Reward: 3824.4 (Peak: 4488.4, Low: 3103.7)
+  Avg Steps: 47.4
+  Avg Intelligence: 78.6
+  Stealth Rate: 100.0%
+
+DDOS
+  Episodes: 5
+  Avg Reward: 3808.9 (Peak: 4233.5, Low: 3523.6)
+  Avg Steps: 42.6
+  Avg Intelligence: 72.6
+  Stealth Rate: 100.0%
+
+SSH_BRUTEFORCE
+  Episodes: 1
+  Avg Reward: 2970.9 (Peak: 2970.9, Low: 2970.9)
+  Avg Steps: 33.0
+  Avg Intelligence: 67.0
+  Stealth Rate: 100.0%
+
+ZERO_DAY
+  Episodes: 5
+  Avg Reward: 2848.4 (Peak: 4196.2, Low: 1633.3)
+  Avg Steps: 40.4
+  Avg Intelligence: 62.8
+  Stealth Rate: 100.0%
+
+SQL_INJECTION
+  Episodes: 6
+  Avg Reward: 2706.1 (Peak: 3236.8, Low: 2232.5)
+  Avg Steps: 34.5
+  Avg Intelligence: 60.2
+  Stealth Rate: 100.0%
+
+COMMAND_INJECTION
+  Episodes: 11
+  Avg Reward: 2474.8 (Peak: 3016.6, Low: 1744.2)
+  Avg Steps: 33.1
+  Avg Intelligence: 55.8
+  Stealth Rate: 100.0%
+
+MALWARE
+  Episodes: 10
+  Avg Reward: 2236.2 (Peak: 3722.6, Low: 1170.0)
+  Avg Steps: 30.6
+  Avg Intelligence: 54.8
+  Stealth Rate: 100.0%
+
+--------------------------------------------------------------------------------
+TOP 10 MOST EFFECTIVE ACTIONS
+--------------------------------------------------------------------------------
+
+1. fake_error
+   Used: 283 times
+   Avg Reward: 80.1
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+2. respond_realistic
+   Used: 243 times
+   Avg Reward: 78.5
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+3. redirect_deep
+   Used: 253 times
+   Avg Reward: 78.4
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+4. delay_response
+   Used: 411 times
+   Avg Reward: 78.3
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+5. fake_data
+   Used: 408 times
+   Avg Reward: 77.4
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+6. block
+   Used: 297 times
+   Avg Reward: 76.7
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.7
+
+--------------------------------------------------------------------------------
+TEMPORAL ANALYSIS
+--------------------------------------------------------------------------------
+Peak Activity Hour: 0:00
+Quietest Hour: 0:00
+
+Attacks by Hour:
+00:00 | ################################################## (50)
+
+--------------------------------------------------------------------------------
+TOP 10 HIGHEST REWARD EPISODES
+--------------------------------------------------------------------------------
+
+1. Episode #1351
+   Attack Type: directory_traversal
+   Reward: 4903.5
+   Steps: 53
+   Intelligence: 85.0
+   Actions: fake_data, fake_data, fake_data, fake_data, fake_data...
+
+2. Episode #1375
+   Attack Type: port_scan
+   Reward: 4488.4
+   Steps: 50
+   Intelligence: 86.0
+   Actions: fake_data, fake_data, respond_realistic, fake_data, fake_data...
+
+3. Episode #1394
+   Attack Type: port_scan
+   Reward: 4378.2
+   Steps: 50
+   Intelligence: 90.0
+   Actions: fake_data, redirect_deep, fake_data, fake_error, respond_realistic...
+
+4. Episode #1374
+   Attack Type: ddos
+   Reward: 4233.5
+   Steps: 47
+   Intelligence: 79.0
+   Actions: fake_data, fake_error, fake_data, fake_data, fake_data...
+
+5. Episode #1390
+   Attack Type: zero_day
+   Reward: 4196.2
+   Steps: 47
+   Intelligence: 77.0
+   Actions: fake_data, fake_data, fake_data, fake_data, redirect_deep...
+
+6. Episode #1358
+   Attack Type: ddos
+   Reward: 4135.5
+   Steps: 45
+   Intelligence: 77.0
+   Actions: fake_data, delay_response, fake_data, fake_data, fake_data...
+
+7. Episode #1385
+   Attack Type: xss
+   Reward: 4113.7
+   Steps: 46
+   Intelligence: 76.0
+   Actions: redirect_deep, fake_data, fake_data, fake_data, respond_realistic...
+
+8. Episode #1378
+   Attack Type: directory_traversal
+   Reward: 4004.5
+   Steps: 46
+   Intelligence: 68.0
+   Actions: fake_data, respond_realistic, fake_data, fake_data, fake_data...
+
+9. Episode #1368
+   Attack Type: directory_traversal
+   Reward: 3881.7
+   Steps: 51
+   Intelligence: 75.0
+   Actions: fake_data, fake_data, fake_data, redirect_deep, fake_error...
+
+10. Episode #1383
+   Attack Type: port_scan
+   Reward: 3835.5
+   Steps: 47
+   Intelligence: 73.0
+   Actions: fake_data, fake_data, fake_data, redirect_deep, fake_data...
+
+================================================================================
+END OF REPORT
+================================================================================

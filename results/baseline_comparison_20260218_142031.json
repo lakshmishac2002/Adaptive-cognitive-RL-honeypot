@@ -1,0 +1,47 @@
+{
+  "timestamp": "2026-02-18T14:20:31.263383",
+  "num_episodes": 100,
+  "model_path": "models/best_agent.pth",
+  "agents": {
+    "Dueling DQN (Ours)": {
+      "mean_reward": 3410.2800000000007,
+      "std_reward": 926.2508352492861,
+      "success_rate": 92.0,
+      "stealth_rate": 100.0,
+      "mean_engagement": 55.61,
+      "mean_intelligence": 69.42,
+      "mean_suspicion": 0.75,
+      "mean_episode_length": 41.8
+    },
+    "Static (a=3)": {
+      "mean_reward": 15657.21,
+      "std_reward": 5782.392809719865,
+      "success_rate": 100.0,
+      "stealth_rate": 100.0,
+      "mean_engagement": 149.0,
+      "mean_intelligence": 198.0,
+      "mean_suspicion": 0.5142000000000017,
+      "mean_episode_length": 100.0
+    },
+    "Random Agent": {
+      "mean_reward": 1880.787,
+      "std_reward": 1682.2160748046015,
+      "success_rate": 57.99999999999999,
+      "stealth_rate": 100.0,
+      "mean_engagement": 49.24,
+      "mean_intelligence": 61.71,
+      "mean_suspicion": 0.75,
+      "mean_episode_length": 36.77
+    },
+    "Round-Robin Agent": {
+      "mean_reward": 1815.0779999999995,
+      "std_reward": 184.17672142808914,
+      "success_rate": 100.0,
+      "stealth_rate": 100.0,
+      "mean_engagement": 48.0,
+      "mean_intelligence": 60.0,
+      "mean_suspicion": 0.75,
+      "mean_episode_length": 36.0
+    }
+  }
+}

@@ -1,0 +1,228 @@
+================================================================================
+HONEYPOT INTELLIGENCE GATHERING REPORT
+================================================================================
+
+Report Generated: 2025-12-30T13:37:55.672847
+Session Duration: Unknown
+Model: models/final_agent.pth
+
+--------------------------------------------------------------------------------
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Total Episodes Handled: 50
+Unique Attack Types Encountered: 9
+Overall Success Rate: 100.0%
+Stealth Maintenance Rate: 100.0%
+Average Reward per Episode: 2366.3
+Average Engagement Time: 34.4 steps
+Intelligence Gathered: 54.0
+Action Diversity: 100.0%
+
+--------------------------------------------------------------------------------
+ATTACK DISTRIBUTION
+--------------------------------------------------------------------------------
+zero_day                          10 ( 20.0%)
+xss                                8 ( 16.0%)
+directory_traversal                7 ( 14.0%)
+malware                            7 ( 14.0%)
+command_injection                  7 ( 14.0%)
+port_scan                          4 (  8.0%)
+ssh_bruteforce                     4 (  8.0%)
+sql_injection                      2 (  4.0%)
+ddos                               1 (  2.0%)
+
+Most Common Attack: zero_day (10 occurrences)
+
+--------------------------------------------------------------------------------
+ATTACK TYPE PERFORMANCE ANALYSIS
+--------------------------------------------------------------------------------
+
+DDOS
+  Episodes: 1
+  Avg Reward: 2864.8 (Peak: 2864.8, Low: 2864.8)
+  Avg Steps: 37.0
+  Avg Intelligence: 63.0
+  Stealth Rate: 100.0%
+
+COMMAND_INJECTION
+  Episodes: 7
+  Avg Reward: 2540.9 (Peak: 3279.7, Low: 1772.9)
+  Avg Steps: 36.1
+  Avg Intelligence: 55.9
+  Stealth Rate: 100.0%
+
+PORT_SCAN
+  Episodes: 4
+  Avg Reward: 2500.7 (Peak: 2851.2, Low: 2359.6)
+  Avg Steps: 31.2
+  Avg Intelligence: 53.2
+  Stealth Rate: 100.0%
+
+MALWARE
+  Episodes: 7
+  Avg Reward: 2480.1 (Peak: 2887.4, Low: 2010.4)
+  Avg Steps: 33.1
+  Avg Intelligence: 50.9
+  Stealth Rate: 100.0%
+
+ZERO_DAY
+  Episodes: 10
+  Avg Reward: 2401.8 (Peak: 3027.4, Low: 1516.0)
+  Avg Steps: 31.8
+  Avg Intelligence: 55.0
+  Stealth Rate: 100.0%
+
+DIRECTORY_TRAVERSAL
+  Episodes: 7
+  Avg Reward: 2229.7 (Peak: 2689.4, Low: 1738.0)
+  Avg Steps: 34.6
+  Avg Intelligence: 52.0
+  Stealth Rate: 100.0%
+
+SSH_BRUTEFORCE
+  Episodes: 4
+  Avg Reward: 2212.2 (Peak: 2524.4, Low: 1706.1)
+  Avg Steps: 33.5
+  Avg Intelligence: 51.0
+  Stealth Rate: 100.0%
+
+XSS
+  Episodes: 8
+  Avg Reward: 2095.0 (Peak: 2527.7, Low: 1638.4)
+  Avg Steps: 32.2
+  Avg Intelligence: 53.5
+  Stealth Rate: 100.0%
+
+SQL_INJECTION
+  Episodes: 2
+  Avg Reward: 1706.8 (Peak: 2492.3, Low: 921.2)
+  Avg Steps: 31.0
+  Avg Intelligence: 50.0
+  Stealth Rate: 100.0%
+
+--------------------------------------------------------------------------------
+TOP 10 MOST EFFECTIVE ACTIONS
+--------------------------------------------------------------------------------
+
+1. delay_response
+   Used: 316 times
+   Avg Reward: 70.8
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+2. respond_realistic
+   Used: 360 times
+   Avg Reward: 70.7
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+3. fake_data
+   Used: 220 times
+   Avg Reward: 70.1
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+4. redirect_deep
+   Used: 222 times
+   Avg Reward: 70.0
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+5. fake_error
+   Used: 220 times
+   Avg Reward: 69.7
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+6. block
+   Used: 323 times
+   Avg Reward: 69.7
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+--------------------------------------------------------------------------------
+TEMPORAL ANALYSIS
+--------------------------------------------------------------------------------
+Peak Activity Hour: 13:00
+Quietest Hour: 13:00
+
+Attacks by Hour:
+13:00 | ################################################## (50)
+
+--------------------------------------------------------------------------------
+TOP 10 HIGHEST REWARD EPISODES
+--------------------------------------------------------------------------------
+
+1. Episode #1278
+   Attack Type: command_injection
+   Reward: 3279.7
+   Steps: 42
+   Intelligence: 60.0
+   Actions: delay_response, respond_realistic, respond_realistic, respond_realistic, respond_realistic...
+
+2. Episode #1246
+   Attack Type: zero_day
+   Reward: 3027.4
+   Steps: 35
+   Intelligence: 61.0
+   Actions: delay_response, redirect_deep, fake_data, respond_realistic, respond_realistic...
+
+3. Episode #1253
+   Attack Type: zero_day
+   Reward: 2971.0
+   Steps: 31
+   Intelligence: 61.0
+   Actions: respond_realistic, respond_realistic, respond_realistic, respond_realistic, redirect_deep...
+
+4. Episode #1269
+   Attack Type: malware
+   Reward: 2887.4
+   Steps: 37
+   Intelligence: 55.0
+   Actions: respond_realistic, respond_realistic, redirect_deep, delay_response, respond_realistic...
+
+5. Episode #1282
+   Attack Type: ddos
+   Reward: 2864.8
+   Steps: 37
+   Intelligence: 63.0
+   Actions: respond_realistic, respond_realistic, respond_realistic, block, fake_data...
+
+6. Episode #1265
+   Attack Type: zero_day
+   Reward: 2864.6
+   Steps: 34
+   Intelligence: 58.0
+   Actions: delay_response, redirect_deep, delay_response, respond_realistic, fake_data...
+
+7. Episode #1280
+   Attack Type: port_scan
+   Reward: 2851.2
+   Steps: 34
+   Intelligence: 56.0
+   Actions: delay_response, respond_realistic, respond_realistic, respond_realistic, fake_data...
+
+8. Episode #1272
+   Attack Type: command_injection
+   Reward: 2841.1
+   Steps: 39
+   Intelligence: 63.0
+   Actions: delay_response, respond_realistic, respond_realistic, redirect_deep, fake_data...
+
+9. Episode #1260
+   Attack Type: zero_day
+   Reward: 2800.8
+   Steps: 36
+   Intelligence: 56.0
+   Actions: respond_realistic, delay_response, redirect_deep, respond_realistic, fake_data...
+
+10. Episode #1252
+   Attack Type: malware
+   Reward: 2785.0
+   Steps: 35
+   Intelligence: 55.0
+   Actions: delay_response, redirect_deep, fake_data, fake_data, respond_realistic...
+
+================================================================================
+END OF REPORT
+================================================================================

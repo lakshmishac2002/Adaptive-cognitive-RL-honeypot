@@ -1,0 +1,68 @@
+{
+  "model_path": "models/final_agent.pth",
+  "num_episodes": 100,
+  "timestamp": "2025-12-30T19:29:34.560201",
+  "overall_performance": {
+    "mean_reward": 3525.617,
+    "std_reward": 793.8133140802062,
+    "median_reward": 3577.1500000000005,
+    "min_reward": 1667.1,
+    "max_reward": 5155.700000000001,
+    "mean_episode_length": 42.44
+  },
+  "action_distribution": {
+    "3": 915,
+    "0": 566,
+    "1": 920,
+    "5": 571,
+    "4": 567,
+    "2": 705
+  },
+  "attack_type_performance": {
+    "command_injection": {
+      "mean": 2994.4384615384606,
+      "std": 522.1970870767849,
+      "count": 13
+    },
+    "xss": {
+      "mean": 3989.992857142857,
+      "std": 759.4526181630386,
+      "count": 14
+    },
+    "directory_traversal": {
+      "mean": 3928.741666666667,
+      "std": 610.5358840919091,
+      "count": 12
+    },
+    "zero_day": {
+      "mean": 3148.118181818182,
+      "std": 806.1962842635351,
+      "count": 11
+    },
+    "malware": {
+      "mean": 3068.988888888889,
+      "std": 696.7392090532145,
+      "count": 9
+    },
+    "ssh_bruteforce": {
+      "mean": 3376.8400000000006,
+      "std": 660.104892472906,
+      "count": 15
+    },
+    "port_scan": {
+      "mean": 3763.9111111111106,
+      "std": 628.0914732468765,
+      "count": 9
+    },
+    "sql_injection": {
+      "mean": 3198.1857142857148,
+      "std": 587.4071365600123,
+      "count": 7
+    },
+    "ddos": {
+      "mean": 4146.39,
+      "std": 732.9674541887929,
+      "count": 10
+    }
+  }
+}

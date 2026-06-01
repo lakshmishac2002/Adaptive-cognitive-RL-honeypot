@@ -1,0 +1,149 @@
+================================================================================
+HONEYPOT INTELLIGENCE GATHERING REPORT
+================================================================================
+
+Report Generated: 2025-12-30T13:23:35.075066
+Session Duration: 0h 25m 15s
+Model: models/final_agent.pth
+
+--------------------------------------------------------------------------------
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Total Episodes Handled: 50
+Unique Attack Types Encountered: 9
+Overall Success Rate: 100.0%
+Stealth Maintenance Rate: 100.0%
+Average Reward per Episode: 2282.6
+Average Engagement Time: 33.6 steps
+Intelligence Gathered: 53.1
+Action Diversity: 100.0%
+
+--------------------------------------------------------------------------------
+ATTACK DISTRIBUTION
+--------------------------------------------------------------------------------
+directory_traversal               11 ( 22.0%)
+command_injection                  8 ( 16.0%)
+xss                                6 ( 12.0%)
+malware                            6 ( 12.0%)
+zero_day                           5 ( 10.0%)
+ssh_bruteforce                     5 ( 10.0%)
+ddos                               4 (  8.0%)
+port_scan                          4 (  8.0%)
+sql_injection                      1 (  2.0%)
+
+Most Common Attack: directory_traversal (11 occurrences)
+
+--------------------------------------------------------------------------------
+ATTACK TYPE PERFORMANCE ANALYSIS
+--------------------------------------------------------------------------------
+
+DDOS
+  Episodes: 4
+  Avg Reward: 3035.5 (Peak: 3961.7, Low: 2270.7)
+  Avg Steps: 35.0
+  Avg Intelligence: 59.5
+  Stealth Rate: 100.0%
+
+SQL_INJECTION
+  Episodes: 1
+  Avg Reward: 2998.1 (Peak: 2998.1, Low: 2998.1)
+  Avg Steps: 40.0
+  Avg Intelligence: 54.0
+  Stealth Rate: 100.0%
+
+SSH_BRUTEFORCE
+  Episodes: 5
+  Avg Reward: 2423.9 (Peak: 2795.2, Low: 1856.2)
+  Avg Steps: 33.8
+  Avg Intelligence: 54.2
+  Stealth Rate: 100.0%
+
+PORT_SCAN
+  Episodes: 4
+  Avg Reward: 2422.0 (Peak: 2694.5, Low: 2163.1)
+  Avg Steps: 31.8
+  Avg Intelligence: 53.8
+  Stealth Rate: 100.0%
+
+COMMAND_INJECTION
+  Episodes: 8
+  Avg Reward: 2399.8 (Peak: 2707.1, Low: 1744.1)
+  Avg Steps: 34.8
+  Avg Intelligence: 51.8
+  Stealth Rate: 100.0%
+
+MALWARE
+  Episodes: 6
+  Avg Reward: 2280.9 (Peak: 2570.2, Low: 1904.8)
+  Avg Steps: 33.3
+  Avg Intelligence: 49.7
+  Stealth Rate: 100.0%
+
+DIRECTORY_TRAVERSAL
+  Episodes: 11
+  Avg Reward: 2253.0 (Peak: 2694.8, Low: 1648.1)
+  Avg Steps: 34.7
+  Avg Intelligence: 55.5
+  Stealth Rate: 100.0%
+
+ZERO_DAY
+  Episodes: 5
+  Avg Reward: 2207.1 (Peak: 2451.3, Low: 1954.9)
+  Avg Steps: 29.6
+  Avg Intelligence: 50.8
+  Stealth Rate: 100.0%
+
+XSS
+  Episodes: 6
+  Avg Reward: 2197.1 (Peak: 2707.9, Low: 1735.5)
+  Avg Steps: 32.5
+  Avg Intelligence: 52.8
+  Stealth Rate: 100.0%
+
+--------------------------------------------------------------------------------
+TOP 10 MOST EFFECTIVE ACTIONS
+--------------------------------------------------------------------------------
+
+1. respond_realistic
+   Used: 364 times
+   Avg Reward: 71.2
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+2. redirect_deep
+   Used: 224 times
+   Avg Reward: 71.1
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+3. fake_error
+   Used: 223 times
+   Avg Reward: 70.9
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+4. fake_data
+   Used: 224 times
+   Avg Reward: 70.9
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+5. block
+   Used: 321 times
+   Avg Reward: 70.5
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+6. delay_response
+   Used: 323 times
+   Avg Reward: 70.3
+   Stealth Rate: 100.0%
+   Avg Intelligence: 1.6
+
+--------------------------------------------------------------------------------
+TEMPORAL ANALYSIS
+--------------------------------------------------------------------------------
+Peak Activity Hour: 13:00
+Quietest Hour: 13:00
+
+Attacks by Hour:
